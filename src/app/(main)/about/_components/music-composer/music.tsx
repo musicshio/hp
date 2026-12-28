@@ -1,11 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { Box, ButtonBase, Stack } from "@mui/material";
+import { Box, Stack } from "@mui/material";
 import PlayArrowIcon from "@mui/icons-material/PlayArrow";
 import StopIcon from "@mui/icons-material/Stop";
+import VerticalTitle from "@/app/(main)/_components/vertical-title";
 import Slide from "@/app/(main)/about/_components/slide";
-import { antique } from "@/lib/fonts";
 
 const links = [
   { name: "YouTube", href: "https://www.youtube.com/@music_shio" },
@@ -67,37 +67,16 @@ export default function Music() {
             const Icon = isPlaying ? StopIcon : PlayArrowIcon;
             return (
               <li key={track.name}>
-                <ButtonBase
-                  disableRipple
-                  aria-pressed={isPlaying}
-                  onClick={() => setPlaying(isPlaying ? null : track)}
-                  sx={{
-                    writingMode: "vertical-rl",
-                    justifyContent: "flex-start",
-                    alignItems: "flex-start",
-                    textAlign: "start",
-                    gap: "0.5em",
-                    fontFamily: `var(--font-latin), ${antique.style.fontFamily}`,
-                    fontSize: { xs: "1.9vh", sm: "2.9vh" },
-                    lineHeight: 1.6,
-                    maxHeight: { xs: "46dvh", sm: "calc(100dvh - 250px)" },
-                    textDecoration: isPlaying ? "underline" : "none",
-                    textUnderlineOffset: "0.15em",
-                    "&:hover, &:focus-visible": { textDecoration: "underline" },
-                  }}
-                >
-                  <Icon aria-hidden sx={{ fontSize: "0.9em", width: "calc(1.6em / 0.9)" }} />
-                  <span>
-                    {track.name}
-                    <Box
-                      component="span"
-                      sx={{ fontSize: "0.5em", mt: "1em", whiteSpace: "nowrap" }}
-                    >
-                      {track.credit && `${track.credit} `}
-                      {track.year}
-                    </Box>
-                  </span>
-                </ButtonBase>
+                <VerticalTitle
+                  title={track.name}
+                  note={[track.credit, track.year].filter(Boolean).join(" ")}
+                  tapInset="-12px -8px"
+                  fontSize={{ xs: "1.9vh", sm: "2.9vh" }}
+                  maxHeight={{ xs: "46dvh", sm: "calc(100dvh - 250px)" }}
+                  icon={<Icon aria-hidden sx={{ fontSize: "0.9em", width: "calc(1.6em / 0.9)" }} />}
+                  pressed={isPlaying}
+                  onPress={() => setPlaying(isPlaying ? null : track)}
+                />
               </li>
             );
           })}
