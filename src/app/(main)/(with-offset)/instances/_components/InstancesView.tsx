@@ -878,6 +878,29 @@ function Ground({ dark }: { dark: boolean }) {
   );
 }
 
+const pageTransitionSettled = () =>
+  Promise.allSettled(
+    document
+      .getAnimations()
+      .filter(
+        ({ effect }) =>
+          effect instanceof KeyframeEffect && effect.pseudoElement?.startsWith("::view-transition"),
+      )
+      .map(({ finished }) => finished),
+  );
+
+function useAfterPageTransition() {
+  const [settled, setSettled] = useState(false);
+  useEffect(() => {
+    let mounted = true;
+    pageTransitionSettled().then(() => mounted && setSettled(true));
+    return () => {
+      mounted = false;
+    };
+  }, []);
+  return settled;
+}
+
 export type InstancesViewProps = {
   instances: Instance[];
 };
@@ -888,44 +911,47 @@ export default function InstancesView({ instances }: InstancesViewProps) {
   const [heldId, setHeldId] = useState<string | null>(null);
   const [floor] = useState(createFloor);
   const held = instances.find(({ id }) => id === heldId);
+  const settled = useAfterPageTransition();
 
   return (
     <>
       <Box position={"fixed"} zIndex={0} top={0} left={0} width={"100vw"} height={"100dvh"}>
-        <Canvas
-          frameloop="demand"
-          camera={{ fov: 30, position: [-1, 1.8, 5] }}
-          shadows
-          gl={{ alpha: true }}
-          onPointerMissed={() => setHeldId(null)}
-        >
-          <ambientLight intensity={0.5} />
-          <Lamp />
-          <DarkContext.Provider value={dark}>
-            <Ground dark={dark} />
-            <Motion floor={floor} />
-            {instances.map(({ id, url }, order) =>
-              shapes[id] ? (
-                <Thing
-                  key={id}
-                  id={id}
-                  order={order}
-                  floor={floor}
-                  onGrab={() => setHeldId(id)}
-                  onRelease={() => setHeldId(null)}
-                  shape={shapes[id]}
-                  held={id === heldId}
-                  onPress={() =>
-                    id === heldId
-                      ? window.open(url, "_blank", "noopener,noreferrer")
-                      : setHeldId(id)
-                  }
-                />
-              ) : null,
-            )}
-          </DarkContext.Provider>
-          <View />
-        </Canvas>
+        {settled && (
+          <Canvas
+            frameloop="demand"
+            camera={{ fov: 30, position: [-1, 1.8, 5] }}
+            shadows
+            gl={{ alpha: true }}
+            onPointerMissed={() => setHeldId(null)}
+          >
+            <ambientLight intensity={0.5} />
+            <Lamp />
+            <DarkContext.Provider value={dark}>
+              <Ground dark={dark} />
+              <Motion floor={floor} />
+              {instances.map(({ id, url }, order) =>
+                shapes[id] ? (
+                  <Thing
+                    key={id}
+                    id={id}
+                    order={order}
+                    floor={floor}
+                    onGrab={() => setHeldId(id)}
+                    onRelease={() => setHeldId(null)}
+                    shape={shapes[id]}
+                    held={id === heldId}
+                    onPress={() =>
+                      id === heldId
+                        ? window.open(url, "_blank", "noopener,noreferrer")
+                        : setHeldId(id)
+                    }
+                  />
+                ) : null,
+              )}
+            </DarkContext.Provider>
+            <View />
+          </Canvas>
+        )}
       </Box>
 
       <Box component="ul" sx={visuallyHidden}>
