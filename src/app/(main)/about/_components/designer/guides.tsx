@@ -23,7 +23,7 @@ const diagonals: [x1: number, y1: number, x2: number, y2: number][] = [
   [0, 23, 12, 14],
 ];
 
-const pageXs = [0, 2, 10, 18, 26, 34, 43, ...Array.from({ length: 13 }, (_, i) => 50 + i * 8)];
+const pageXs = [0, 2, 10, 18, 26, 34, 43, ...Array.from({ length: 60 }, (_, i) => 50 + i * 8)];
 
 type Layout = {
   width: number;
@@ -119,7 +119,7 @@ function Lines({ width, height, ratio, unit, left, top, rows, others }: Layout) 
   const crossesLogo = (row: number) => row > 0 && row < 24 && !ys.includes(row);
 
   const straight = [
-    ...pageXs.map((n) => vertical(x(n), 0, height)),
+    ...pageXs.filter((n) => x(n) < width).map((n) => vertical(x(n), 0, height)),
     ...xs.filter((n) => !pageXs.includes(n)).map((n) => vertical(x(n), frame.top, frame.bottom)),
     ...rows.map((n) => horizontal(y(n), crossesLogo(n) ? frame.right : 0, width)),
     ...ys.filter((n) => !rows.includes(n)).map((n) => horizontal(y(n), frame.left, frame.right)),

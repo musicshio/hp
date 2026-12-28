@@ -14,7 +14,9 @@ export default function HeaderLink({ href, children }: { href: string; children:
       onClick={isCurrent ? (e: MouseEvent) => e.preventDefault() : undefined}
       sx={{
         position: "relative",
-        display: "inline-block",
+        display: "inline-flex",
+        alignItems: "center",
+        minHeight: { xs: 44, sm: "auto" },
         overflow: "hidden",
         px: "10px",
         fontSize: "1.5rem",
@@ -29,8 +31,10 @@ export default function HeaderLink({ href, children }: { href: string; children:
           backgroundColor: "text.primary",
           transition: "width 0.3s ease",
         },
-        "&:hover::before": { width: "100%" },
-        "&:hover > *": { color: "background.default" },
+        "@media (hover: hover)": {
+          "&:hover::before": { width: "100%" },
+          "&:hover > *": { color: "background.default" },
+        },
       }}
     >
       <Typography
@@ -38,6 +42,7 @@ export default function HeaderLink({ href, children }: { href: string; children:
         component="div"
         sx={{
           position: "relative",
+          fontSize: { xs: 16, sm: 12 },
           fontFamily: "var(--font-latin), var(--font-base)",
           fontWeight: 500,
           transition: "color 0.3s ease",

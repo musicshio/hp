@@ -12,8 +12,9 @@ import {
 import { Box, Link, Stack } from "@mui/material";
 import { antique } from "@/lib/fonts";
 import Guides from "./guides";
+import { usePageGrid } from "./use-page-grid";
 import { useSpecimen } from "./use-specimen";
-import { BaselineMark, pageGrid, textColumns, u } from "@/app/(main)/_components/page-grid";
+import { BaselineMark, textColumns, u } from "@/app/(main)/_components/page-grid";
 import LogoButton, { Logo } from "@/app/(main)/about/_components/logo-button";
 import Slide from "@/app/(main)/about/_components/slide";
 
@@ -55,6 +56,7 @@ const tools: Logo[] = [
 export default function Designer() {
   const [pointed, setPointed] = useState<string | null>(null);
 
+  const grid = usePageGrid();
   const { specimen, handlerFor } = useSpecimen();
   const onLatin = handlerFor("Jost");
   const onJapanese = handlerFor("しっぽりアンチック");
@@ -63,7 +65,7 @@ export default function Designer() {
     <Slide
       title={pointed ?? "Design"}
       links={[]}
-      sx={pageGrid}
+      sx={grid}
       backdrop={<Guides />}
       titleGuide={<BaselineMark />}
       onTitlePoint={onLatin}
@@ -86,7 +88,7 @@ export default function Designer() {
           display: "grid",
           gridTemplateColumns: { xs: "100%", sm: `calc(var(--u) * var(--start)) ${u(48)}` },
           rowGap: u(4),
-          alignContent: "end",
+          alignContent: "safe end",
           alignItems: "last baseline",
         }}
       >

@@ -12,10 +12,15 @@ export default function Page() {
       <Box
         position="relative"
         zIndex={1}
-        color="#fff"
-        sx={{ mixBlendMode: "difference", pointerEvents: "none" }}
+        sx={{
+          color: "#000",
+          filter: "invert(1)",
+          mixBlendMode: "difference",
+          pointerEvents: "none",
+          ".dark &": { color: "#fff", filter: "none" },
+        }}
       >
-        <Heading text={"Instances"} />
+        <Heading text="Instances" />
       </Box>
       <InstancesView instances={instances} />
     </>

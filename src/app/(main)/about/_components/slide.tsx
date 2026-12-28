@@ -37,10 +37,9 @@ export default function Slide({
       {backdrop}
       <Offset />
       <Stack
-        direction={"row"}
-        flexWrap={"wrap"}
+        direction={{ xs: "column", sm: "row" }}
         justifyContent={"space-between"}
-        alignItems={"baseline"}
+        alignItems={{ xs: "flex-start", sm: "baseline" }}
         columnGap={titleAside === undefined ? 4 : 0}
         sx={{ pl: { xs: 2, sm: 3 }, pr, pt: 5, fontFamily: "var(--font-latin)" }}
       >
@@ -51,11 +50,11 @@ export default function Slide({
           onPointerLeave={onTitlePoint}
           sx={{
             fontFamily: "inherit",
+            whiteSpace: "nowrap",
             fontWeight: 500,
             fontSize: { xs: "2.5rem", sm: "3.75rem" },
             ...(titleAside !== undefined && {
               width: { xs: "calc(var(--u) * 26)", sm: "calc(var(--u) * var(--start))" },
-              whiteSpace: "nowrap",
             }),
           }}
         >

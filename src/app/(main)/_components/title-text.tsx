@@ -14,15 +14,20 @@ const leftBearings: [letters: string, em: number][] = [
 const leftBearingOf = (char: string) =>
   leftBearings.find(([letters]) => letters.includes(char))?.[1] ?? 0;
 
-export default function TitleText({ text, current = true }: { text: string; current?: boolean }) {
+type TitleTextProps = {
+  text: string;
+  current?: boolean;
+};
+
+export default function TitleText({ text, current = true }: TitleTextProps) {
   return Array.from(text).map((char, index) => {
     const style: CSSProperties & { viewTransitionClass?: string } = {
       display: "inline-block",
       whiteSpace: "pre",
       ...(index === 0 && { marginLeft: `${-leftBearingOf(char)}em` }),
       ...(current && {
-        viewTransitionName: `title-${index}`,
-        viewTransitionClass: "page-title-char",
+        viewTransitionName: `title-${text.replace(/\W/g, "-")}-${index}`,
+        viewTransitionClass: `page-title-char title-order-${index}`,
       }),
     };
     return (

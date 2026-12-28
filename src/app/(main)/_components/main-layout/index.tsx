@@ -16,7 +16,13 @@ export default function MainLayout({ children }: { children: ReactNode }) {
             <HeaderLogo />
           </Box>
           <Stack direction="row">
-            <Stack direction="row" spacing={1} my="auto" mr={2} alignItems="baseline">
+            <Stack
+              direction="row"
+              spacing={{ xs: 0, sm: 1 }}
+              my="auto"
+              mr={{ xs: 1, sm: 2 }}
+              alignItems="baseline"
+            >
               <Box sx={{ width: 0, lineHeight: 0 }}>
                 <BaselineMark />
               </Box>

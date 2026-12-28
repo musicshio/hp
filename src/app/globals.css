@@ -39,18 +39,20 @@
     --color-background: var(--background);
     @keyframes aurora {
         from {
-            background-position: 50% 50%,
-            50% 50%;
+            background-position:
+                50% 50%,
+                50% 50%;
         }
         to {
-            background-position: 350% 50%,
-            350% 50%;
+            background-position:
+                350% 50%,
+                350% 50%;
         }
     }
     --radius-sm: calc(var(--radius) - 4px);
     --radius-md: calc(var(--radius) - 2px);
     --radius-lg: var(--radius);
-    --radius-xl: calc(var(--radius) + 4px)
+    --radius-xl: calc(var(--radius) + 4px);
 }
 
 :root {
@@ -125,17 +127,19 @@
 }
 
 @layer base {
-  * {
-    @apply border-border outline-ring/50;
+    * {
+        @apply border-border outline-ring/50;
     }
-  body {
-    @apply bg-background text-foreground;
+    body {
+        @apply bg-background text-foreground;
     }
 }
 
 /* 昼夜の切り替わりをゆっくり見せる */
 body {
-    transition: background-color 1.2s ease, color 1.2s ease;
+    transition:
+        background-color 1.2s ease,
+        color 1.2s ease;
 }
 
 /* 最初に開いたときだけ、ページの中身がゆっくり現れる。終わったあとは何も残さない */
@@ -170,25 +174,75 @@ body {
 }
 
 ::view-transition-group(.page-title-char) {
-    animation-duration: 0.45s;
-    animation-timing-function: cubic-bezier(0.6, 0, 0.1, 1);
+    overflow-x: visible;
+    overflow-y: clip;
 }
 
 ::view-transition-old(.page-title-char),
 ::view-transition-new(.page-title-char) {
-    animation-duration: 0.35s;
     width: auto;
     height: 100%;
     object-fit: none;
     object-position: left top;
+    mix-blend-mode: normal;
+    animation: title-roll-in 0.4s cubic-bezier(0.6, 0, 0.1, 1);
 }
 
-::view-transition-old(.page-title-char):only-child {
-    animation: page-out 0.35s ease both;
+::view-transition-old(.page-title-char) {
+    transform: translateY(-100%);
+    animation-name: title-roll-out;
 }
 
-::view-transition-new(.page-title-char):only-child {
-    animation: page-in 0.35s ease both;
+@keyframes title-roll-out {
+    from {
+        transform: none;
+    }
+}
+
+@keyframes title-roll-in {
+    from {
+        transform: translateY(100%);
+    }
+}
+
+::view-transition-old(.title-order-1),
+::view-transition-new(.title-order-1) {
+    animation-duration: 440ms;
+}
+
+::view-transition-old(.title-order-2),
+::view-transition-new(.title-order-2) {
+    animation-duration: 480ms;
+}
+
+::view-transition-old(.title-order-3),
+::view-transition-new(.title-order-3) {
+    animation-duration: 520ms;
+}
+
+::view-transition-old(.title-order-4),
+::view-transition-new(.title-order-4) {
+    animation-duration: 560ms;
+}
+
+::view-transition-old(.title-order-5),
+::view-transition-new(.title-order-5) {
+    animation-duration: 600ms;
+}
+
+::view-transition-old(.title-order-6),
+::view-transition-new(.title-order-6) {
+    animation-duration: 640ms;
+}
+
+::view-transition-old(.title-order-7),
+::view-transition-new(.title-order-7) {
+    animation-duration: 680ms;
+}
+
+::view-transition-old(.title-order-8),
+::view-transition-new(.title-order-8) {
+    animation-duration: 720ms;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { permanentRedirect } from "next/navigation";
-import AboutSlides from "@/app/(main)/about/_components/about";
-import type { VerticalSlidesProps } from "@/app/(main)/about/_components/VerticalSlides";
+import VerticalSlides, { VerticalSlidesProps } from "@/app/(main)/about/_components/VerticalSlides";
 import { readOwnSource } from "./own-source";
 
 type AboutProps = {
@@ -50,5 +49,5 @@ export default async function About({ params }: AboutProps) {
       break;
   }
 
-  return <AboutSlides initialSlide={initialSlide} source={await readOwnSource()} />;
+  return <VerticalSlides initialSlide={initialSlide} source={await readOwnSource()} />;
 }
