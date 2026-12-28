@@ -4,7 +4,7 @@ export type TitleLink = { name: string; href: string };
 
 export default function TitleLinks({ links }: { links: TitleLink[] }) {
   return (
-    <Stack direction="row" spacing={3}>
+    <Stack direction="row" spacing={3} sx={{ mt: { xs: links.length ? 1.5 : 0, sm: 0 } }}>
       {links.map(({ name, href }) => (
         <Link
           key={name}
