@@ -1,152 +1,87 @@
 "use client";
 
-import { Box, Stack, Tooltip } from "@mui/material";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { RefObject, useCallback, useEffect, useRef, useState } from "react";
 import gsap from "gsap";
-import { Observer } from "gsap/Observer";
-
-import Hero from "@/app/(main)/about/_components/hero";
+import { Box } from "@mui/material";
+import Hero from "./hero";
+import Thoughts from "./thoughts/thoughts";
 import WebEngineer from "./web-engineer/web-engineer";
-import Music from "@/app/(main)/about/_components/music-composer/music";
+import type { OwnSource } from "./web-engineer/own-code";
+import Music from "./music-composer/music";
+import Designer from "./designer/designer";
+import SlideIndicator from "./slide-indicator";
+import { useSlideGestures } from "./use-slide-gestures";
 
-gsap.registerPlugin(Observer);
-
-type SlideType = "hero" | "web" | "music";
+const slides = [
+  { id: "hero", name: "About", path: "/about", Content: Hero },
+  { id: "thoughts", name: "Thoughts", path: "/about/thoughts", Content: Thoughts },
+  { id: "engineering", name: "Engineering", path: "/about/engineering", Content: WebEngineer },
+  { id: "music", name: "Music", path: "/about/music", Content: Music },
+  { id: "design", name: "Design", path: "/about/design", Content: Designer },
+] as const;
 
 export type VerticalSlidesProps = {
-  initialSlide: SlideType;
+  initialSlide: (typeof slides)[number]["id"];
+  source: OwnSource;
+  titleRef: RefObject<HTMLDivElement | null>;
 };
 
-export default function VerticalSlides({ initialSlide }: VerticalSlidesProps) {
+export default function VerticalSlides({ initialSlide, source, titleRef }: VerticalSlidesProps) {
   const containerRef = useRef<HTMLDivElement>(null);
-  const heroRef = useRef<HTMLDivElement>(null);
-  const webRef = useRef<HTMLDivElement>(null);
-  const musicRef = useRef<HTMLDivElement>(null);
+  const [current, setCurrent] = useState(() => slides.findIndex(({ id }) => id === initialSlide));
+  const currentRef = useRef(current);
 
-  const sections = useMemo(
-    () => [
-      { id: "hero", path: "/about", ref: heroRef },
-      { id: "web", path: "/about/web", ref: webRef },
-      { id: "music", path: "/about/music", ref: musicRef },
-    ],
-    [],
+  const topOf = (index: number) =>
+    (containerRef.current?.children[index] as HTMLElement | undefined)?.offsetTop ?? 0;
+
+  const moveTitle = useCallback(() => {
+    if (!titleRef.current || !containerRef.current) return;
+    titleRef.current.style.transform = `translateY(${-containerRef.current.scrollTop}px)`;
+  }, [titleRef]);
+
+  const goTo = useCallback(
+    (index: number) => {
+      if (!slides[index]) return;
+      currentRef.current = index;
+      setCurrent(index);
+
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      gsap.to(containerRef.current, {
+        scrollTop: topOf(index),
+        duration: reduced ? 0 : 0.7,
+        ease: "expo.out",
+        overwrite: true,
+        onUpdate: moveTitle,
+      });
+      window.history.replaceState(null, "", slides[index].path);
+    },
+    [moveTitle],
   );
 
-  const initialIndex = sections.findIndex((s) => s.id === initialSlide);
-
-  const [currentIndex, setCurrentIndex] = useState(initialIndex >= 0 ? initialIndex : 0);
-  const currentIndexRef = useRef(currentIndex);
-  useEffect(() => {
-    currentIndexRef.current = currentIndex;
-  }, [currentIndex]);
-  const isAnimatingRef = useRef(false);
-
-  const scrollToIndex = (index: number) => {
-    if (isAnimatingRef.current || index < 0 || index >= sections.length) return;
-
-    isAnimatingRef.current = true;
-    currentIndexRef.current = index;
-    setCurrentIndex(index);
-
-    const section = sections[index];
-    section.ref.current?.scrollIntoView({ behavior: "smooth" });
-    window.history.replaceState(null, "", section.path);
-
-    setTimeout(() => {
-      isAnimatingRef.current = false;
-    }, 900);
-  };
+  const step = useCallback((by: number) => goTo(currentRef.current + by), [goTo]);
+  useSlideGestures(containerRef, step);
 
   useEffect(() => {
-    const observer = Observer.create({
-      target: containerRef.current!,
-      type: "wheel,touch,pointer",
-      preventDefault: true,
-      tolerance: 100,
-      lockAxis: true,
-      allowClicks: true,
-      onDown: () => scrollToIndex(currentIndexRef.current + 1),
-      onUp: () => scrollToIndex(currentIndexRef.current - 1),
+    const container = containerRef.current!;
+    const observer = new ResizeObserver(() => {
+      container.scrollTop = topOf(currentRef.current);
+      moveTitle();
     });
-
-    return () => observer.kill();
-  }, [sections]);
-
-  useEffect(() => {
-    const current = sections[currentIndexRef.current]?.ref.current;
-    current?.scrollIntoView({ behavior: "auto" });
-  }, []);
+    observer.observe(container);
+    return () => observer.disconnect();
+  }, [moveTitle]);
 
   return (
     <Box
       ref={containerRef}
-      sx={{
-        height: "100dvh",
-        width: "100dvw",
-        overflow: "hidden",
-        position: "relative",
-      }}
+      sx={{ position: "relative", width: "100dvw", height: "100dvh", overflow: "hidden" }}
     >
-      {sections.map(({ ref }, i) => (
-        <Box
-          key={i}
-          ref={ref}
-          sx={{
-            minHeight: "100dvh",
-            py: 10,
-            px: 4,
-          }}
-        >
-          {i === 0 && <Hero />}
-          {i === 1 && <WebEngineer />}
-          {i === 2 && <Music />}
+      {slides.map(({ id, Content }) => (
+        <Box key={id} sx={{ height: "100dvh" }}>
+          <Content source={source} />
         </Box>
       ))}
-
-      {/* Indicator */}
-      <Indicator sections={sections} currentIndex={currentIndex} onSelect={scrollToIndex} />
+      <SlideIndicator names={slides.map(({ name }) => name)} current={current} onSelect={goTo} />
     </Box>
-  );
-}
-
-type IndicatorProps = {
-  sections: { id: string; path: string }[];
-  currentIndex: number;
-  onSelect: (index: number) => void;
-};
-
-function Indicator({ sections, currentIndex, onSelect }: IndicatorProps) {
-  return (
-    <Stack
-      spacing={1.5}
-      position="fixed"
-      top="50%"
-      right="1.5rem"
-      zIndex={999}
-      sx={{
-        transform: "translateY(-50%)",
-        alignItems: "center",
-      }}
-    >
-      {sections.map((section, i) => {
-        const isActive = currentIndex === i;
-
-        return (
-          <Tooltip key={section.path} title={section.id.toUpperCase()} placement="left">
-            <Box
-              onClick={() => onSelect(i)}
-              sx={{
-                width: isActive ? 12 : 8,
-                height: isActive ? 12 : 8,
-                borderRadius: "50%",
-                backgroundColor: isActive ? "#000" : "#ccc",
-                transition: "all 0.3s ease",
-                cursor: "pointer",
-              }}
-            />
-          </Tooltip>
-        );
-      })}
-    </Stack>
   );
 }

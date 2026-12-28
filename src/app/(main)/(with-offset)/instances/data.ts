@@ -1,86 +1,92 @@
-export enum InstanceType {
-  YOUTUBE = "YOUTUBE",
-  NOTE = "NOTE",
-  OTHER = "OTHER",
-}
-
-type IInstance = {
+export type Instance = {
   id: string;
   title: string;
-  description: string;
-  year: number;
-  type: InstanceType;
-  externalUrl: string;
-};
-
-export type Instance = YoutubeInstance | NoteInstance | OtherInstance;
-
-export type YoutubeInstance = IInstance & {
-  type: InstanceType.YOUTUBE;
-  youtubeUrl: string;
-};
-
-export type NoteInstance = IInstance & {
-  type: InstanceType.NOTE;
-  noteUrl: string;
-};
-
-export type OtherInstance = IInstance & {
-  type: InstanceType.OTHER;
-  thumbnailUrl: string;
+  year?: number;
+  url: string;
 };
 
 export const instances: Instance[] = [
   {
+    id: "rakbil-tex",
+    title: "ラクビルTeX",
+    url: "https://tex-lp.rakbil.com/",
+  },
+  {
+    id: "grand",
+    title: "GRAND",
+    url: "https://tokyo-grand.jp/",
+  },
+  {
+    id: "lower-entropy",
+    title: "「エントロピーを下げれる奴が偉い」、",
+    year: 2026,
+    url: "https://note.com/rakbil/n/n16a0b62cd206",
+  },
+  {
+    id: "tiny-hype-girl",
+    title: "心にちっちゃいギャルを飼え",
+    year: 2026,
+    url: "https://tinyhypegirl.com",
+  },
+  {
+    id: "hai-yorokonde",
+    title: "【A cappella REMIX】はいよろこんで / こっちのけんと with shio",
+    year: 2024,
+    url: "https://youtu.be/KEUbxZqZWMQ",
+  },
+  {
     id: "tokyo-shandy-rendezvous",
     title:
       "【アカペラカバー】トウキョウ・シャンディ・ランデヴ feat. 花譜, ツミキ - MAISONdes covered by shio",
-    description: "アカペラでカバーしたトウキョウ・シャンディ・ランデヴのパフォーマンス動画です。",
-    type: InstanceType.YOUTUBE,
     year: 2023,
-    externalUrl: "https://youtu.be/7qyZWwgqGf8",
-    youtubeUrl: "https://www.youtube.com/embed/7qyZWwgqGf8",
-  },
-  {
-    id: "kangaeru-okayama",
-    title: "NHK岡山『考える岡山』ロゴ・オープニング映像",
-    description:
-      "NHK岡山放送局による教育動画コンテンツです。\nモーションロゴとオープニング映像(音楽、CG)を制作しました。",
-    type: InstanceType.OTHER,
-    thumbnailUrl: "/images/kangaeru-okayama.png",
-    year: 2022,
-    externalUrl: "https://www.nhk.or.jp/okayama/info/articles/310/002/01/",
-  },
-  {
-    id: "non-existent-discipline",
-    title: "無い学問",
-    year: 2020,
-    type: InstanceType.NOTE,
-    description: "実在しない学問を勉強して中間テストに臨む謎解きです。",
-    externalUrl: "https://note.com/music_shio/n/n6d154dd0cab0",
-    noteUrl: "https://note.com/embed/notes/n6d154dd0cab0",
+    url: "https://youtu.be/7qyZWwgqGf8",
   },
   {
     id: "human",
     title: "ヒトと人間",
     year: 2023,
-    description: `Hical Records 『ノアの箱庭 -Before The End SandboX』より
-2023 秋M3 H-14b
-
-作詞：桜井ひかる
-作編曲：shio
-ボーカル：shio`,
-    type: InstanceType.YOUTUBE,
-    externalUrl: "https://youtu.be/jE6Blb8wf5U",
-    youtubeUrl: "https://www.youtube.com/embed/jE6Blb8wf5U",
+    url: "https://youtu.be/jE6Blb8wf5U",
   },
   {
     id: "paternality",
-    title: "炬燵、贖宥、猫とパンダ、ナンセンス文学、(父性)",
-    description: "俳句「夢色の炬燵 猫ちょっと詰めてね」とその解説記事です。",
+    title: "炬燵、贖宥、猫とパンダ、ナンセンス文学、（父性）",
     year: 2023,
-    type: InstanceType.NOTE,
-    externalUrl: "https://note.com/music_shio/n/ne77c48c6f2d0",
-    noteUrl: "https://note.com/embed/notes/ne77c48c6f2d0",
+    url: "https://note.com/music_shio/n/ne77c48c6f2d0",
+  },
+  {
+    id: "harmonic-entropy",
+    title: "DyadにおけるHarmonic Entropy",
+    year: 2022,
+    url: "https://zenn.dev/music_shio/articles/79f86f0c9c8e34",
+  },
+  {
+    id: "kangaeru-okayama",
+    title: "NHK岡山『考える岡山』ロゴ・オープニング映像",
+    year: 2022,
+    url: "https://www.nhk.or.jp/okayama/info/articles/310/002/01/",
+  },
+  {
+    id: "neo-nenga",
+    title: "ネオネンガ",
+    year: 2021,
+    url: "https://note.com/music_shio/n/n4d7fee947d2f",
+  },
+  {
+    id: "utonality",
+    title: "UtonalityとNegative Harmonyに見る下方倍音領域のクオリア",
+    year: 2020,
+    url: "https://youtu.be/aqEWus3q_mU",
+  },
+  {
+    id: "non-existent-discipline",
+    title: "無い学問",
+    year: 2020,
+    url: "https://note.com/music_shio/n/n6d154dd0cab0",
+  },
+  {
+    id: "or-sushi",
+    title: "都会のオア鮨",
+    year: 2019,
+    url: "https://note.com/music_shio/n/n24d621d10eb5",
   },
 ];

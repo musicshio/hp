@@ -1,6 +1,6 @@
 /**
- * 色の定義。昼（紙）と夜（墨）で同じ役割の色を一つずつ持つ。
- * MUI のテーマ（src/theme.ts）とデザインページ（/design）はここを参照する。
+ * 色の定義。昼（白）と夜（黒）で同じ役割の色を一つずつ持つ。
+ * MUI のテーマ（src/theme.ts）はここを参照する。
  * Tailwind / shadcn 用の CSS 変数は src/app/globals.css の :root と .dark に同じ値を書いているので、
  * 変えるときは両方を揃える。
  */
@@ -17,32 +17,32 @@ export const colorTokens: ColorToken[] = [
   {
     variable: "--background",
     name: "Background",
-    day: "#ECE8DF",
-    night: "#0A0908",
+    day: "#FFFFFF",
+    night: "#000000",
   },
   {
     variable: "--foreground",
     name: "Foreground",
-    day: "#1B1917",
-    night: "#E8E3D8",
+    day: "#000000",
+    night: "#FFFFFF",
   },
   {
     variable: "--card",
     name: "Card",
-    day: "#F2EFE7",
-    night: "#151311",
+    day: "#FFFFFF",
+    night: "#121212",
   },
   {
     variable: "--muted",
     name: "Muted",
-    day: "#E2DDD2",
-    night: "#1F1C1A",
+    day: "#EBEBEB",
+    night: "#1E1E1E",
   },
   {
     variable: "--muted-foreground",
     name: "Muted foreground",
-    day: "#6B665E",
-    night: "#9A948A",
+    day: "#666666",
+    night: "#999999",
   },
   {
     variable: "--vermilion",
