@@ -9,13 +9,13 @@ import {
   SiBlender,
   SiFigma,
 } from "react-icons/si";
-import { Box, Link, Stack } from "@mui/material";
+import { Box, Stack } from "@mui/material";
 import { antique } from "@/lib/fonts";
-import { tapArea } from "@/lib/tap-area";
 import Guides from "./guides";
 import { usePageGrid } from "./use-page-grid";
 import { useSpecimen } from "./use-specimen";
 import { BaselineMark, textColumns, u } from "@/app/(main)/_components/page-grid";
+import TextLink from "@/app/(main)/_components/text-link";
 import LogoButton, { Logo } from "@/app/(main)/about/_components/logo-button";
 import Slide from "@/app/(main)/about/_components/slide";
 
@@ -126,19 +126,9 @@ export default function Designer() {
               <li key={name}>
                 <Row label={year} onLabel={onLatin} onText={onJapanese}>
                   {href ? (
-                    <Link
-                      href={href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      color="inherit"
-                      sx={{
-                        ...tapArea(u(-2)),
-                        fontFamily: "inherit",
-                        textUnderlineOffset: "0.25em",
-                      }}
-                    >
+                    <TextLink href={href} tapInset={u(-2)}>
                       {name}
-                    </Link>
+                    </TextLink>
                   ) : (
                     name
                   )}
