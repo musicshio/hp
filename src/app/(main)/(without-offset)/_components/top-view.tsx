@@ -9,13 +9,7 @@ import {
 } from "react";
 import { Box, IconButton, Typography } from "@mui/material";
 import { X } from "lucide-react";
-import { Shippori_Mincho } from "next/font/google";
-
-const shippori = Shippori_Mincho({
-  weight: ["400"],
-  subsets: ["latin"],
-  display: "swap",
-});
+import { antique } from "@/lib/fonts";
 
 export type Section = { title: string; paragraphs: string[] };
 
@@ -51,14 +45,13 @@ export default function TopView({ sections }: { sections: Section[] }) {
         <Box position={"absolute"} left={"9vw"} top={"32vh"}>
           <Typography
             sx={{
-              fontFamily: shippori.style.fontFamily,
+              fontFamily: antique.style.fontFamily,
               writingMode: "vertical-rl",
               fontSize: { xs: 12, md: 13.5 },
               fontWeight: 400,
               letterSpacing: "0.3em",
               lineHeight: 2.6,
               mt: "2.6em",
-              opacity: 0.62,
             }}
           >
             文脈の波にかき消されそうな実在の温かさにスポットライトを。
@@ -94,7 +87,7 @@ export default function TopView({ sections }: { sections: Section[] }) {
                 display: "block",
                 height: { xs: "max(92vh, 680px)", md: "576px" },
                 writingMode: "vertical-rl",
-                fontFamily: shippori.style.fontFamily,
+                fontFamily: antique.style.fontFamily,
                 fontSize: { xs: 10, md: 12 },
                 lineHeight: 1.32,
                 textAlign: "justify",
@@ -109,7 +102,9 @@ export default function TopView({ sections }: { sections: Section[] }) {
   );
 }
 
-function Reader({ sections, onClose }: { sections: Section[]; onClose: () => void }) {
+type ReaderProps = { sections: Section[]; onClose: () => void };
+
+function Reader({ sections, onClose }: ReaderProps) {
   const scrollRef = useRef<HTMLDivElement>(null);
 
   // 縦書きは右から左へ進むので、ホイールの下方向を読み進める方向に合わせる
@@ -152,13 +147,17 @@ function Reader({ sections, onClose }: { sections: Section[]; onClose: () => voi
           outline: "none",
           scrollbarWidth: "none",
           writingMode: "vertical-rl",
-          fontFamily: shippori.style.fontFamily,
+          fontFamily: antique.style.fontFamily,
           fontSize: { xs: 15, md: 16 },
           lineHeight: 2.2,
         }}
       >
         {sections.map((section) => (
-          <Box component="section" key={section.title} sx={{ mr: "4em", "&:first-of-type": { mr: 0 } }}>
+          <Box
+            component="section"
+            key={section.title}
+            sx={{ mr: "4em", "&:first-of-type": { mr: 0 } }}
+          >
             <Box component="h2" sx={{ fontSize: "1.4em", ml: "1em" }}>
               {section.title}
             </Box>

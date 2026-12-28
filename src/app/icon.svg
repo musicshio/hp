@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="750 150 1800 1800">
+  <style>
+    path { fill: none; stroke: #000; stroke-width: 150 }
+    @media (prefers-color-scheme: dark) { path { stroke: #fff } }
+  </style>
+  <path d="M825 600a225 225 0 0 0 450 0M2025 600a225 225 0 0 0 450 0M1350 1425h600" />
+</svg>

@@ -1,58 +1,69 @@
-"use client";
-import { useEffect, useRef } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { Box, Container, Stack, Typography } from "@mui/material";
-import SplitText from "gsap/SplitText";
+import { Box } from "@mui/material";
+import { antique } from "@/lib/fonts";
 
-gsap.registerPlugin(ScrollTrigger);
+const likes = [
+  "タイ料理",
+  "カクテル",
+  "モンスターエナジー",
+  "ドイツ",
+  "CleanArchitecture",
+  "bioinformatics",
+  "フランス現代思想",
+  "音楽理論",
+  "男声合唱",
+  "アカペラ",
+  "beatbox",
+  "ディアボロ",
+  "太鼓の達人",
+  "早押しクイズ",
+  "謎解き",
+  "不動産テック",
+  "スタートアップ",
+  "子育て",
+];
 
 export default function Hero() {
-  const boxRef = useRef<HTMLPreElement>(null);
-
-  useEffect(() => {
-    if (!boxRef.current) return;
-
-    // Split text into characters
-    const split = new SplitText(boxRef.current, {
-      type: "chars",
-      charsClass: "char", // for debugging/styling if needed
-    });
-
-    gsap.fromTo(
-      split.chars,
-      { opacity: 0 },
-      {
-        opacity: 1,
-        stagger: 0.05,
-        ease: "none",
-        duration: 0.001,
-        scrollTrigger: {
-          trigger: boxRef.current,
-          start: "top 40%",
-          markers: false,
-        },
-      },
-    );
-
-    // Cleanup to restore original HTML
-    return () => {
-      split.revert();
-    };
-  }, []);
-
   return (
-    <Box ref={boxRef} width={"100%"} height={"100dvh"} display={"flex"} alignItems={"center"}>
-      <Container>
-        <Stack spacing={4} alignItems={"center"} mb={2}>
-          <Typography variant={"h4"}>music_shio</Typography>
-          <Box>アカデミアと社会の隙間に落っこちた曖昧なアーティストです。</Box>
-          <Box>
-            composer, arranger, singer, designer, engineer, executive, bioinformatics scientist,
-            philosopher.
-          </Box>
-        </Stack>
-      </Container>
+    <Box position="relative" height="100dvh">
+      <Box
+        component="p"
+        sx={{
+          position: "absolute",
+          top: { xs: "20vh", sm: "14vh" },
+          right: { xs: "20vw", sm: "24vw" },
+          writingMode: "vertical-rl",
+          fontFamily: antique.style.fontFamily,
+          fontSize: { xs: "2.4vh", sm: "2.75vh" },
+          lineHeight: 1,
+          letterSpacing: "0.06em",
+          whiteSpace: "nowrap",
+        }}
+      >
+        アカデミアと社会の隙間に落っこちた曖昧なアーティストです。
+      </Box>
+      <Box
+        component="ul"
+        sx={{
+          position: "absolute",
+          left: { xs: 16, sm: 24 },
+          bottom: { xs: 24, sm: 32 },
+          display: "flex",
+          flexWrap: "wrap",
+          columnGap: "0.8em",
+          width: { xs: "56vw", sm: 360 },
+          m: 0,
+          p: 0,
+          listStyle: "none",
+          fontFamily: `var(--font-latin), ${antique.style.fontFamily}`,
+          fontWeight: 500,
+          fontSize: { xs: 13, sm: 15 },
+          lineHeight: 1.8,
+        }}
+      >
+        {likes.map((like) => (
+          <li key={like}>#{like}</li>
+        ))}
+      </Box>
     </Box>
   );
 }
