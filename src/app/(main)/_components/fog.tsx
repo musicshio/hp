@@ -15,6 +15,7 @@ uniform float uDpr;
 uniform float uTime;
 uniform float uDark;
 uniform float uFigure;
+uniform float uEdgeFade;
 uniform vec3 uCutX;
 uniform vec3 uCutY;
 uniform vec3 uCutOrigin;
@@ -58,6 +59,9 @@ void main() {
   );
   float f = fbm(p + 1.6 * q + vec2(tt * 0.2, -tt * 0.15));
   float fog = 1.0 - smoothstep(0.1, 0.54, f);
+
+  float fromEdge = min(screen.y, uRes.y - screen.y) / uRes.y;
+  fog *= mix(1.0, smoothstep(0.0, 0.2, fromEdge), uEdgeFade);
 
   float alpha = fog * mix(0.07, 0.09, uDark);
   alpha += (hash(gl_FragCoord.xy) - 0.5) / 255.0;
@@ -143,10 +147,12 @@ export default function Fog() {
     const uTime = uniform("uTime");
     const uDark = uniform("uDark");
     const uFigure = uniform("uFigure");
+    const uEdgeFade = uniform("uEdgeFade");
     const uCutX = uniform("uCutX");
     const uCutY = uniform("uCutY");
     const uCutOrigin = uniform("uCutOrigin");
 
+    const touchScreen = window.matchMedia("(pointer: coarse)");
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const root = document.documentElement;
     const targetDark = () => (root.classList.contains("dark") ? 1 : 0);
@@ -163,6 +169,7 @@ export default function Fog() {
       gl.uniform1f(uTime, time);
       gl.uniform1f(uDark, dark);
       gl.uniform1f(uFigure, figure);
+      gl.uniform1f(uEdgeFade, touchScreen.matches ? 1 : 0);
       const cut = cutAt(time);
       gl.uniform3fv(uCutX, cut.x);
       gl.uniform3fv(uCutY, cut.y);
