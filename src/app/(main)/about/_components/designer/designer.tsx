@@ -11,6 +11,7 @@ import {
 } from "react-icons/si";
 import { Box, Link, Stack } from "@mui/material";
 import { antique } from "@/lib/fonts";
+import { tapArea } from "@/lib/tap-area";
 import Guides from "./guides";
 import { usePageGrid } from "./use-page-grid";
 import { useSpecimen } from "./use-specimen";
@@ -130,7 +131,11 @@ export default function Designer() {
                       target="_blank"
                       rel="noopener noreferrer"
                       color="inherit"
-                      sx={{ fontFamily: "inherit", textUnderlineOffset: "0.25em" }}
+                      sx={{
+                        ...tapArea(u(-2)),
+                        fontFamily: "inherit",
+                        textUnderlineOffset: "0.25em",
+                      }}
                     >
                       {name}
                     </Link>

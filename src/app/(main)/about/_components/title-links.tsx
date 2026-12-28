@@ -1,4 +1,5 @@
 import { Link, Stack } from "@mui/material";
+import { tapArea } from "@/lib/tap-area";
 
 export type TitleLink = { name: string; href: string };
 
@@ -13,6 +14,7 @@ export default function TitleLinks({ links }: { links: TitleLink[] }) {
           rel="noopener noreferrer"
           color="inherit"
           sx={{
+            ...tapArea("-12px"),
             fontFamily: "var(--font-latin)",
             fontWeight: 500,
             textUnderlineOffset: "0.25em",

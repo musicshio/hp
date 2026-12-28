@@ -4,8 +4,10 @@ import { useState } from "react";
 import { Box, ButtonBase, Stack } from "@mui/material";
 import PlayArrowIcon from "@mui/icons-material/PlayArrow";
 import StopIcon from "@mui/icons-material/Stop";
+import { sideLine } from "@/app/(main)/_components/vertical-titles";
 import Slide from "@/app/(main)/about/_components/slide";
 import { antique } from "@/lib/fonts";
+import { tapArea } from "@/lib/tap-area";
 
 const links = [
   { name: "YouTube", href: "https://www.youtube.com/@music_shio" },
@@ -72,6 +74,7 @@ export default function Music() {
                   aria-pressed={isPlaying}
                   onClick={() => setPlaying(isPlaying ? null : track)}
                   sx={{
+                    ...tapArea("-12px -8px"),
                     writingMode: "vertical-rl",
                     justifyContent: "flex-start",
                     alignItems: "flex-start",
@@ -81,14 +84,21 @@ export default function Music() {
                     fontSize: { xs: "1.9vh", sm: "2.9vh" },
                     lineHeight: 1.6,
                     maxHeight: { xs: "46dvh", sm: "calc(100dvh - 250px)" },
-                    textDecoration: isPlaying ? "underline" : "none",
-                    textUnderlineOffset: "0.15em",
-                    "&:hover, &:focus-visible": { textDecoration: "underline" },
+                    "& .title": sideLine,
+                    "&[aria-pressed=true] .title, &:focus-visible .title": {
+                      backgroundSize: "2px 100%",
+                    },
+                    "@media (hover: hover)": {
+                      "&:hover .title": { backgroundSize: "2px 100%" },
+                    },
+                    "@media (hover: none)": {
+                      "&[aria-pressed=true] .title": { backgroundSize: "1px 100%" },
+                    },
                   }}
                 >
                   <Icon aria-hidden sx={{ fontSize: "0.9em", width: "calc(1.6em / 0.9)" }} />
                   <span>
-                    {track.name}
+                    <span className="title">{track.name}</span>
                     <Box
                       component="span"
                       sx={{ fontSize: "0.5em", mt: "1em", whiteSpace: "nowrap" }}
