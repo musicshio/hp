@@ -92,7 +92,7 @@ export default function Music() {
                       "&:hover .title": { backgroundSize: "2px 100%" },
                     },
                     "@media (hover: none)": {
-                      "&[aria-pressed=true] .title": { backgroundSize: "1px 100%" },
+                      "&& .title": { backgroundSize: "1px 100%" },
                     },
                   }}
                 >
