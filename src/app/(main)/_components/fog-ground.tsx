@@ -150,6 +150,9 @@ void main() {
 // 霧の強さはどのページでも同じ。トップと他ページで変えない（柱だけはトップにのみ立つ）
 const QUIET_LEVEL = 1;
 
+// トップの柱。文章の塊を見せる試作のあいだは立てない
+const PILLAR: boolean = false;
+
 export default function FogGround() {
   const { mode, systemMode } = useColorScheme();
   const pathname = usePathname();
@@ -161,8 +164,8 @@ export default function FogGround() {
   }
   const levelRef = React.useRef(isHome ? 1 : QUIET_LEVEL);
   levelRef.current = isHome ? 1 : QUIET_LEVEL;
-  const massRef = React.useRef(isHome ? 1 : 0);
-  massRef.current = isHome ? 1 : 0;
+  const massRef = React.useRef(PILLAR && isHome ? 1 : 0);
+  massRef.current = PILLAR && isHome ? 1 : 0;
   const canvasRef = React.useRef<HTMLCanvasElement>(null);
 
   // ページを移ることも、ポインタと同じく霧の中での動き。移るたびに霧が掻き乱れ、ゆっくり治る
