@@ -36,18 +36,20 @@ export default function OwnCode({
   const [room, setRoom] = useState(0);
   const [target, setTarget] = useState<Target | null>(null);
   const [lit, setLit] = useState(false);
+  const [lastPointed, setLastPointed] = useState(pointed);
   const visible = usePathname() === "/about/engineering";
+
+  if (pointed !== lastPointed) {
+    setLastPointed(pointed);
+    if (pointed) setTarget({ file: "stack", text: `["${pointed}",` });
+    setLit(pointed !== null);
+  }
 
   useEffect(() => {
     const observer = new ResizeObserver(([entry]) => setRoom(entry.contentRect.height));
     observer.observe(ref.current!);
     return () => observer.disconnect();
   }, []);
-
-  useEffect(() => {
-    if (pointed) setTarget({ file: "stack", text: `["${pointed}",` });
-    setLit(pointed !== null);
-  }, [pointed]);
 
   useEffect(() => {
     if (!visible) return;

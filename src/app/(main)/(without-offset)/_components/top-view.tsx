@@ -2,7 +2,7 @@
 
 import {
   startTransition,
-  unstable_ViewTransition as ViewTransition,
+  ViewTransition,
   useEffect,
   useRef,
   useState,
