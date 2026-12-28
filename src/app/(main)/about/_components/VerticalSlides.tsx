@@ -1,6 +1,15 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import {
+  addTransitionType,
+  startTransition,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import gsap from "gsap";
 import { Box, NoSsr } from "@mui/material";
 import Hero from "./hero";
@@ -24,6 +33,12 @@ const slides = [
 ] as const;
 
 const names = slides.map(({ name }) => name);
+
+const replacePath = (path: string) =>
+  startTransition(() => {
+    addTransitionType("slide");
+    window.history.replaceState(null, "", path);
+  });
 
 const useBrowserLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
@@ -62,7 +77,7 @@ export default function VerticalSlides({ initialSlide, source }: VerticalSlidesP
         ease: "expo.out",
         overwrite: true,
       });
-      window.history.replaceState(null, "", slides[index].path);
+      replacePath(slides[index].path);
     },
     [select],
   );
@@ -95,7 +110,7 @@ export default function VerticalSlides({ initialSlide, source }: VerticalSlidesP
       clearTimeout(settle);
       settle = setTimeout(() => {
         const { path } = slides[currentRef.current];
-        if (window.location.pathname !== path) window.history.replaceState(null, "", path);
+        if (window.location.pathname !== path) replacePath(path);
       }, SETTLE_MS);
     };
     container.addEventListener("scroll", onScroll, { passive: true });
