@@ -51,17 +51,17 @@ void main() {
   vec2 screen = vec2(frag.x, uRes.y - frag.y);
   vec2 world = screen - 0.5 * uRes + vec2(uTime * 7.0, uTime * 3.0);
 
-  vec2 p = world * 0.0011;
+  vec2 p = world * 0.0011 * clamp(900.0 / uRes.x, 1.0, 2.2) + vec2(31.7, 12.4);
   float tt = uTime * 0.03;
   vec2 q = vec2(
     fbm(p + vec2(0.0, tt * 0.7)),
     fbm(p + vec2(5.2, 1.3) - vec2(tt * 0.5, 0.0))
   );
   float f = fbm(p + 1.6 * q + vec2(tt * 0.2, -tt * 0.15));
-  float fog = 1.0 - smoothstep(0.1, 0.54, f);
+  float fog = 1.0 - smoothstep(0.28, 0.66, f);
 
   float fromEdge = min(screen.y, uRes.y - screen.y) / uRes.y;
-  fog *= mix(1.0, smoothstep(0.0, 0.2, fromEdge), uEdgeFade);
+  fog *= mix(1.0, smoothstep(0.0, 0.1, fromEdge), uEdgeFade);
 
   float alpha = fog * mix(0.07, 0.09, uDark);
   alpha += (hash(gl_FragCoord.xy) - 0.5) / 255.0;
