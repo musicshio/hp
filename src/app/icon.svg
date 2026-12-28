@@ -1,7 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="750 150 1800 1800">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -712.5 3225 3225">
   <style>
-    path { fill: none; stroke: #000; stroke-width: 150 }
-    @media (prefers-color-scheme: dark) { path { stroke: #fff } }
+    g { fill: none; stroke: #000; stroke-width: 150 }
+    .solid { fill: #000; stroke: none }
+    @media (prefers-color-scheme: dark) { g { stroke: #fff } .solid { fill: #fff } }
   </style>
-  <path d="M825 600a225 225 0 0 0 450 0M2025 600a225 225 0 0 0 450 0M1350 1425h600" />
+  <g>
+    <path class="solid" fill-rule="evenodd" d="M0 1162.5h150l300 225 300-225h150V1800H750l-300-225-300 225H0zM150 1350v262.5l175-131.25zM750 1350v262.5l-175-131.25z" />
+    <path d="M825 600a225 225 0 0 0 450 0M2025 600a225 225 0 0 0 450 0M1350 1425h600M2250 1125v225M2250 1500v225" />
+    <path d="M3000 225a150 150 0 1 0-300 0a150 150 0 1 0 300 0V1500a225 225 0 0 0 225 225" />
+  </g>
 </svg>
