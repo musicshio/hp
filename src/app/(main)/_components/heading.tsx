@@ -12,10 +12,10 @@ export type HeadingProps = {
 export default function Heading({ text, current, aside }: HeadingProps) {
   return (
     <Stack
-      direction="row"
       sx={{
+        flexDirection: { xs: "column", sm: "row" },
         justifyContent: "space-between",
-        alignItems: "baseline",
+        alignItems: { xs: "flex-start", sm: "baseline" },
         width: "100%",
         pl: { xs: 2, sm: 3 },
         pr: { xs: 6, sm: 9 },

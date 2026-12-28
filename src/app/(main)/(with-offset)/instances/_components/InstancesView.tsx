@@ -516,8 +516,10 @@ function Motion({ floor }: { floor: Floor }) {
     return () => bodies.forEach((body) => floor.world.removeBody(body));
   }, [floor, portrait]);
 
-  useFrame((_, delta) => {
+  useFrame(({ invalidate }, delta) => {
     const { world, things } = floor;
+    const isMoving = () =>
+      world.bodies.some((b) => b.type !== Body.STATIC && b.sleepState !== Body.SLEEPING);
     const time = Math.min(delta, 1 / 20);
     things.forEach((thing) => {
       if (thing.group.visible) return;
@@ -526,9 +528,9 @@ function Motion({ floor }: { floor: Floor }) {
       thing.group.visible = true;
       world.addBody(thing.body);
     });
+    if (isMoving() || Array.from(things.values()).some(({ group }) => !group.visible)) invalidate();
+    if (time === 0 || !isMoving()) return;
     const steps = Math.max(1, Math.round(time * 120));
-    if (time === 0) return;
-    if (world.bodies.every((b) => b.type === Body.STATIC || b.sleepState === Body.SLEEPING)) return;
     for (let i = 0; i < steps; i++) {
       things.forEach(({ body, hold }) => {
         if (!hold) return;
@@ -633,7 +635,8 @@ function Thing({ id, shape, order, floor, held, onPress, onGrab, onRelease }: Th
       thing.body.allowSleep = true;
       lock(thing.body);
     }
-  }, [floor, id, held, portrait]);
+    get().invalidate();
+  }, [floor, id, held, portrait, get]);
 
   const stop = useRef<(() => void) | null>(null);
   useEffect(() => () => stop.current?.(), []);
@@ -666,6 +669,7 @@ function Thing({ id, shape, order, floor, held, onPress, onGrab, onRelease }: Th
         body.wakeUp();
         thing.hold = { y: thing.hold?.y ?? body.position.y + 0.1 };
         onGrab();
+        get().invalidate();
       }
       ray.setFromCamera(
         new Vector2(
@@ -881,6 +885,7 @@ export default function InstancesView({ instances }: InstancesViewProps) {
     <>
       <Box position={"fixed"} zIndex={0} top={0} left={0} width={"100vw"} height={"100dvh"}>
         <Canvas
+          frameloop="demand"
           camera={{ fov: 30, position: [-1, 1.8, 5] }}
           shadows
           gl={{ alpha: true }}
@@ -932,6 +937,8 @@ export default function InstancesView({ instances }: InstancesViewProps) {
           py: { xs: 3, sm: 4 },
           position: "relative",
           zIndex: 1,
+          color: "#fff",
+          mixBlendMode: "difference",
           pointerEvents: "none",
           "& a": { pointerEvents: "auto" },
         }}

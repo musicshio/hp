@@ -1,8 +1,8 @@
 "use client";
 
-import { RefObject, useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import gsap from "gsap";
-import { Box } from "@mui/material";
+import { Box, NoSsr } from "@mui/material";
 import Hero from "./hero";
 import Thoughts from "./thoughts/thoughts";
 import WebEngineer from "./web-engineer/web-engineer";
@@ -10,7 +10,10 @@ import type { OwnSource } from "./web-engineer/own-code";
 import Music from "./music-composer/music";
 import Designer from "./designer/designer";
 import SlideIndicator from "./slide-indicator";
-import { useSlideGestures } from "./use-slide-gestures";
+import { useWheelStep } from "./use-wheel-step";
+
+const TOUCH = "(hover: none)";
+const SETTLE_MS = 120;
 
 const slides = [
   { id: "hero", name: "About", path: "/about", Content: Hero },
@@ -20,68 +23,123 @@ const slides = [
   { id: "design", name: "Design", path: "/about/design", Content: Designer },
 ] as const;
 
+const names = slides.map(({ name }) => name);
+
+const useBrowserLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
+
 export type VerticalSlidesProps = {
   initialSlide: (typeof slides)[number]["id"];
   source: OwnSource;
-  titleRef: RefObject<HTMLDivElement | null>;
 };
 
-export default function VerticalSlides({ initialSlide, source, titleRef }: VerticalSlidesProps) {
+export default function VerticalSlides({ initialSlide, source }: VerticalSlidesProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [current, setCurrent] = useState(() => slides.findIndex(({ id }) => id === initialSlide));
+  const [placed, setPlaced] = useState(initialSlide === "hero");
   const currentRef = useRef(current);
 
-  const topOf = (index: number) =>
-    (containerRef.current?.children[index] as HTMLElement | undefined)?.offsetTop ?? 0;
-
-  const moveTitle = useCallback(() => {
-    if (!titleRef.current || !containerRef.current) return;
-    titleRef.current.style.transform = `translateY(${-containerRef.current.scrollTop}px)`;
-  }, [titleRef]);
+  const select = useCallback((index: number) => {
+    currentRef.current = index;
+    setCurrent(index);
+  }, []);
 
   const goTo = useCallback(
     (index: number) => {
-      if (!slides[index]) return;
-      currentRef.current = index;
-      setCurrent(index);
+      const container = containerRef.current;
+      if (!container || !slides[index]) return;
 
+      const top = index * container.clientHeight;
       const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      gsap.to(containerRef.current, {
-        scrollTop: topOf(index),
+      if (window.matchMedia(TOUCH).matches) {
+        container.scrollTo({ top, behavior: reduced ? "auto" : "smooth" });
+        return;
+      }
+
+      select(index);
+      gsap.to(container, {
+        scrollTop: top,
         duration: reduced ? 0 : 0.7,
         ease: "expo.out",
         overwrite: true,
-        onUpdate: moveTitle,
       });
       window.history.replaceState(null, "", slides[index].path);
     },
-    [moveTitle],
+    [select],
   );
 
   const step = useCallback((by: number) => goTo(currentRef.current + by), [goTo]);
-  useSlideGestures(containerRef, step);
+  useWheelStep(containerRef, step);
+
+  useBrowserLayoutEffect(() => {
+    const container = containerRef.current!;
+    const place = () => {
+      container.scrollTop = currentRef.current * container.clientHeight;
+    };
+    place();
+    setPlaced(true);
+
+    const observer = new ResizeObserver(place);
+    observer.observe(container);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     const container = containerRef.current!;
-    const observer = new ResizeObserver(() => {
-      container.scrollTop = topOf(currentRef.current);
-      moveTitle();
-    });
-    observer.observe(container);
-    return () => observer.disconnect();
-  }, [moveTitle]);
+    let settle: ReturnType<typeof setTimeout>;
+
+    const onScroll = () => {
+      if (gsap.isTweening(container) || !window.matchMedia(TOUCH).matches) return;
+      const index = Math.round(container.scrollTop / container.clientHeight);
+      if (slides[index] && index !== currentRef.current) select(index);
+
+      clearTimeout(settle);
+      settle = setTimeout(() => {
+        const { path } = slides[currentRef.current];
+        if (window.location.pathname !== path) window.history.replaceState(null, "", path);
+      }, SETTLE_MS);
+    };
+    container.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      clearTimeout(settle);
+      container.removeEventListener("scroll", onScroll);
+    };
+  }, [select]);
+
+  const contents = useMemo(
+    () =>
+      slides.map(({ id, Content }) => (
+        <Box key={id} sx={{ height: "100dvh", scrollSnapAlign: "start", scrollSnapStop: "always" }}>
+          {id === "hero" ? (
+            <Hero />
+          ) : (
+            <NoSsr>
+              <Content source={source} />
+            </NoSsr>
+          )}
+        </Box>
+      )),
+    [source],
+  );
 
   return (
     <Box
       ref={containerRef}
-      sx={{ position: "relative", width: "100dvw", height: "100dvh", overflow: "hidden" }}
+      sx={{
+        position: "relative",
+        width: "100dvw",
+        height: "100dvh",
+        overflow: "hidden",
+        visibility: placed ? "visible" : "hidden",
+        [`@media ${TOUCH}`]: {
+          overflowY: "auto",
+          overscrollBehavior: "none",
+          scrollSnapType: "y mandatory",
+          scrollbarWidth: "none",
+        },
+      }}
     >
-      {slides.map(({ id, Content }) => (
-        <Box key={id} sx={{ height: "100dvh" }}>
-          <Content source={source} />
-        </Box>
-      ))}
-      <SlideIndicator names={slides.map(({ name }) => name)} current={current} onSelect={goTo} />
+      {contents}
+      <SlideIndicator names={names} current={current} onSelect={goTo} />
     </Box>
   );
 }

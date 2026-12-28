@@ -14,10 +14,14 @@ export default function VerticalTitles({ items }: VerticalTitlesProps) {
         p: 0,
         listStyle: "none",
         display: "flex",
-        flexDirection: "row-reverse",
+        writingMode: "vertical-rl",
+        flexDirection: "column",
         flexWrap: "wrap",
-        columnGap: { xs: "4vw", sm: "2.2vw" },
-        rowGap: 3,
+        alignItems: "flex-start",
+        alignContent: "flex-start",
+        width: "100%",
+        rowGap: { xs: "4vw", sm: "2.2vw" },
+        columnGap: 3,
       }}
     >
       {items.map(({ title, year, href }) => (
@@ -30,7 +34,6 @@ export default function VerticalTitles({ items }: VerticalTitlesProps) {
             underline="none"
             sx={{
               display: "block",
-              writingMode: "vertical-rl",
               fontFamily: `var(--font-latin), ${antique.style.fontFamily}`,
               fontSize: { xs: "1.8vh", sm: "2.6vh" },
               lineHeight: 1.6,
@@ -42,6 +45,7 @@ export default function VerticalTitles({ items }: VerticalTitlesProps) {
                 background: "linear-gradient(currentColor, currentColor) no-repeat right / 0 100%",
               },
               "&:hover > .title, &:focus-visible > .title": { backgroundSize: "2px 100%" },
+              "@media (hover: none)": { "& > .title": { backgroundSize: "1px 100%" } },
             }}
           >
             <span className="title">

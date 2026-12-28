@@ -6,7 +6,11 @@ import Link from "next/link";
 
 export default function HeaderLogo() {
   return (
-    <Box component={Link} href={"/"}>
+    <Box
+      component={Link}
+      href="/"
+      sx={{ display: "flex", alignItems: "center", minHeight: { xs: 44, sm: "auto" } }}
+    >
       <Logo height={"30px"} width={"40px"} />
     </Box>
   );

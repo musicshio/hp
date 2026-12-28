@@ -1,5 +1,6 @@
 import { Box } from "@mui/material";
 import { antique } from "@/lib/fonts";
+import AboutTitle from "./about-title";
 
 const likes = [
   "タイ料理",
@@ -25,6 +26,7 @@ const likes = [
 export default function Hero() {
   return (
     <Box position="relative" height="100dvh">
+      <AboutTitle />
       <Box
         component="p"
         sx={{

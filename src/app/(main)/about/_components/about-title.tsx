@@ -1,4 +1,5 @@
-import type { RefObject } from "react";
+"use client";
+
 import { usePathname } from "next/navigation";
 import { Box } from "@mui/material";
 import Offset from "./Offset";
@@ -7,17 +8,11 @@ import Heading from "@/app/(main)/_components/heading";
 
 const links = [{ name: "X", href: "https://x.com/music_shio" }];
 
-type AboutTitleProps = {
-  ref: RefObject<HTMLDivElement | null>;
-  initiallyShown: boolean;
-};
-
-export default function AboutTitle({ ref, initiallyShown }: AboutTitleProps) {
+export default function AboutTitle() {
   const isCurrent = usePathname() === "/about";
 
   return (
     <Box
-      ref={ref}
       sx={{
         position: "absolute",
         top: 0,
@@ -25,7 +20,6 @@ export default function AboutTitle({ ref, initiallyShown }: AboutTitleProps) {
         zIndex: 1,
         width: "100%",
         pointerEvents: "none",
-        transform: initiallyShown ? "none" : "translateY(-100dvh)",
       }}
     >
       <Offset />
