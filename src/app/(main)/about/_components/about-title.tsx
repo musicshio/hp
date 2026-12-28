@@ -6,7 +6,11 @@ import Offset from "./Offset";
 import TitleLinks from "./title-links";
 import Heading from "@/app/(main)/_components/heading";
 
-const links = [{ name: "X", href: "https://x.com/music_shio" }];
+const links = [
+  { name: "X", href: "https://x.com/music_shio" },
+  { name: "Instagram", href: "https://www.instagram.com/musicshio" },
+  { name: "Facebook", href: "https://www.facebook.com/musicshio" },
+];
 
 export default function AboutTitle() {
   const isCurrent = usePathname() === "/about";
