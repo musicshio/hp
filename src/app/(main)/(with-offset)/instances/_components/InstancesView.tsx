@@ -37,6 +37,7 @@ import {
   Group,
   MathUtils,
   Mesh,
+  PerspectiveCamera,
   Plane,
   Raycaster,
   SphereGeometry,
@@ -337,6 +338,7 @@ type Things = Map<string, Thrown>;
 type Floor = { world: World; things: Things };
 
 const SINK = 0.007;
+const LOWERED = 0.1;
 
 const EVERYTHING = 1;
 const ABSENT = 2;
@@ -740,7 +742,8 @@ function Thing({ id, shape, order, floor, held, onPress, onGrab, onRelease }: Th
 }
 
 function View() {
-  const camera = useThree((state) => state.camera);
+  const camera = useThree((state) => state.camera) as PerspectiveCamera;
+  const invalidate = useThree((state) => state.invalidate);
   const element = useThree(({ events, gl }) => (events.connected ?? gl.domElement) as HTMLElement);
   const width = useThree(({ size }) => size.width);
   const height = useThree(({ size }) => size.height);
@@ -755,6 +758,11 @@ function View() {
     ref.current?.target.set(0, 0, 0);
     ref.current?.update();
   }, [camera, home]);
+
+  useLayoutEffect(() => {
+    camera.setViewOffset(width, height, 0, -height * LOWERED, width, height);
+    invalidate();
+  }, [camera, width, height, invalidate]);
 
   const keepInside = useCallback(() => {
     const controls = ref.current;
