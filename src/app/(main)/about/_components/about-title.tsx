@@ -8,7 +8,7 @@ import Heading from "@/app/(main)/_components/heading";
 
 const links = [
   { name: "X", href: "https://x.com/music_shio" },
-  { name: "Instagram", href: "https://www.instagram.com/musicshio" },
+  { name: "Instagram", href: "https://www.instagram.com/music_shio" },
   { name: "Facebook", href: "https://www.facebook.com/musicshio" },
 ];
 
