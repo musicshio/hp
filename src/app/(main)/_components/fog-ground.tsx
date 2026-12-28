@@ -81,16 +81,14 @@ void main() {
   // 明暗の符号: light=-1(暗くする) / dark=+1(明るくする)
   float sgn = uDark * 2.0 - 1.0;
 
-  // 影の色温度はゆっくり漂う(暖⇄寒)
-  float hueN = smoothstep(0.3, 0.7, fbm(p * 0.55 + vec2(3.7, 8.1) + tt * 0.1));
-
-  vec3 paper = vec3(0.982, 0.974, 0.956);
-  vec3 shade = mix(vec3(0.78, 0.765, 0.735), vec3(0.74, 0.755, 0.768), hueN);
+  // 色みは持たせない。白と黒とその間の灰だけ
+  vec3 paper = vec3(0.985);
+  vec3 shade = vec3(0.77);
   // 静かなページでは影が浅くなる
   vec3 light = mix(mix(paper, shade, uLevel), paper, tone);
 
-  vec3 paperD = vec3(0.022, 0.022, 0.026);
-  vec3 smoke = mix(vec3(0.245, 0.238, 0.222), vec3(0.205, 0.220, 0.235), hueN);
+  vec3 paperD = vec3(0.016);
+  vec3 smoke = vec3(0.215);
   vec3 dark = mix(paperD, mix(paperD, smoke, uLevel), 1.0 - tone);
 
   vec3 col = mix(light, dark, uDark);
@@ -113,7 +111,7 @@ void main() {
   float grad = smoothstep(0.50, 1.02, su.y);
   float density = mass * (0.22 + 0.78 * grad);
   density *= 0.82 + 0.36 * fbm(p * 2.3 + vec2(4.4, 1.9));
-  vec3 massCol = mix(vec3(0.045, 0.044, 0.042), vec3(0.955, 0.945, 0.925), uDark);
+  vec3 massCol = mix(vec3(0.02), vec3(0.975), uDark);
   col = mix(col, massCol, clamp(density, 0.0, 1.0) * 0.94 * uMass);
 
   // 縦の傷。数本だけ、途切れながら。たまに引き直される
@@ -371,8 +369,8 @@ export default function FogGround() {
             overflow: "hidden",
             opacity: 0.5,
             color: resolvedDark
-              ? "rgba(233, 229, 220, 0.55)"
-              : "rgba(24, 22, 20, 0.55)",
+              ? "rgba(245, 245, 245, 0.55)"
+              : "rgba(10, 10, 10, 0.55)",
             pointerEvents: "none",
             userSelect: "none",
           }}

@@ -59,7 +59,7 @@ function DialogBackdrop<TTag extends React.ElementType = typeof motion.div>(
     <DialogBackdropPrimitive
       key="dialog-backdrop"
       data-slot="dialog-backdrop"
-      className={cn("fixed inset-0 z-50 bg-black/80 backdrop-blur-xs", className)}
+      className={cn("fixed inset-0 z-50 bg-background/80 backdrop-blur-xs", className)}
       as={as as React.ElementType}
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}

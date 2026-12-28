@@ -1,9 +1,15 @@
 import { Box, Container, Stack, Typography } from "@mui/material";
 import { SiGithub, SiZenn } from "react-icons/si";
-import { themes } from "prism-react-renderer";
+import type { PrismTheme } from "prism-react-renderer";
 import AnimatedCodeBlock from "./animated-code-block";
 import { SocialButton } from "@/app/(main)/about/_components/social-button";
 import Offset from "@/app/(main)/about/_components/Offset";
+
+// 構文の色分けはせず、昼夜の色だけで見せる
+const monochrome: PrismTheme = {
+  plain: { color: "var(--foreground)", backgroundColor: "var(--card)" },
+  styles: [],
+};
 
 export default function WebEngineer() {
   return (
@@ -29,8 +35,7 @@ export default function WebEngineer() {
           spacing={2}
         >
           <AnimatedCodeBlock
-            theme={themes.nightOwl}
-            // theme={mode === "dark" ? themes.nightOwl : themes.nightOwlLight}
+            theme={monochrome}
             code={`Hi, I'm shio.
 
 - **Full-Stack Engineering**: Backend, frontend, and mobile app development.
@@ -80,6 +85,7 @@ function SkillItem({ title, imgSrc }: SkillItemProps) {
         src={imgSrc}
         style={{
           maxWidth: "100%",
+          filter: "grayscale(1)",
         }}
         alt={title}
       />

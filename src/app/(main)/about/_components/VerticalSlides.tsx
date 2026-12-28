@@ -139,7 +139,7 @@ function Indicator({ sections, currentIndex, onSelect }: IndicatorProps) {
                 width: isActive ? 12 : 8,
                 height: isActive ? 12 : 8,
                 borderRadius: "50%",
-                backgroundColor: isActive ? "#000" : "#ccc",
+                backgroundColor: isActive ? "text.primary" : "text.disabled",
                 transition: "all 0.3s ease",
                 cursor: "pointer",
               }}
