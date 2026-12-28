@@ -1,7 +1,8 @@
 /** @type {import("next").NextConfig} */
 const nextConfig = {
+  agentRules: false,
   experimental: {
-    viewTransition: true,
+    agentUpgrade: false,
   },
 };
 
