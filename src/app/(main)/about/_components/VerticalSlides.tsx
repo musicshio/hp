@@ -10,6 +10,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { usePathname } from "next/navigation";
 import gsap from "gsap";
 import { Box, NoSsr } from "@mui/material";
 import Hero from "./hero";
@@ -34,12 +35,6 @@ const slides = [
 
 const names = slides.map(({ name }) => name);
 
-const replacePath = (path: string) =>
-  startTransition(() => {
-    addTransitionType("slide");
-    window.history.replaceState(null, "", path);
-  });
-
 const useBrowserLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 export type VerticalSlidesProps = {
@@ -52,10 +47,20 @@ export default function VerticalSlides({ initialSlide, source }: VerticalSlidesP
   const [current, setCurrent] = useState(() => slides.findIndex(({ id }) => id === initialSlide));
   const [placed, setPlaced] = useState(initialSlide === "hero");
   const currentRef = useRef(current);
+  const pathname = usePathname();
+  const ownPathsRef = useRef<string[]>([]);
 
   const select = useCallback((index: number) => {
     currentRef.current = index;
     setCurrent(index);
+  }, []);
+
+  const replacePath = useCallback((path: string) => {
+    ownPathsRef.current.push(path);
+    startTransition(() => {
+      addTransitionType("slide");
+      window.history.replaceState(null, "", path);
+    });
   }, []);
 
   const goTo = useCallback(
@@ -79,7 +84,7 @@ export default function VerticalSlides({ initialSlide, source }: VerticalSlidesP
       });
       replacePath(slides[index].path);
     },
-    [select],
+    [select, replacePath],
   );
 
   const step = useCallback((by: number) => goTo(currentRef.current + by), [goTo]);
@@ -118,7 +123,22 @@ export default function VerticalSlides({ initialSlide, source }: VerticalSlidesP
       clearTimeout(settle);
       container.removeEventListener("scroll", onScroll);
     };
-  }, [select]);
+  }, [select, replacePath]);
+
+  useBrowserLayoutEffect(() => {
+    const ownPaths = ownPathsRef.current;
+    if (ownPaths.includes(pathname)) {
+      if (ownPaths.at(-1) === pathname) ownPathsRef.current = [];
+      return;
+    }
+    const index = slides.findIndex(({ path }) => path === pathname);
+    if (index < 0 || index === currentRef.current) return;
+
+    const container = containerRef.current!;
+    gsap.killTweensOf(container);
+    select(index);
+    container.scrollTop = index * container.clientHeight;
+  }, [pathname, select]);
 
   const contents = useMemo(
     () =>
