@@ -1,5 +1,6 @@
 import { Box } from "@mui/material";
 import { antique } from "@/lib/fonts";
+import VerticalCopy from "@/app/(main)/_components/vertical-copy";
 import AboutTitle from "./about-title";
 
 const likes = [
@@ -27,22 +28,9 @@ export default function Hero() {
   return (
     <Box position="relative" height="100dvh">
       <AboutTitle />
-      <Box
-        component="p"
-        sx={{
-          position: "absolute",
-          top: { xs: "20vh", sm: "14vh" },
-          right: { xs: "20vw", sm: "24vw" },
-          writingMode: "vertical-rl",
-          fontFamily: antique.style.fontFamily,
-          fontSize: { xs: "2.4vh", sm: "2.75vh" },
-          lineHeight: 1,
-          letterSpacing: "0.06em",
-          whiteSpace: "nowrap",
-        }}
-      >
+      <VerticalCopy right={{ xs: "20vw", sm: "24vw" }}>
         アカデミアと社会の隙間に落っこちた曖昧なアーティストです。
-      </Box>
+      </VerticalCopy>
       <Box
         component="ul"
         sx={{
