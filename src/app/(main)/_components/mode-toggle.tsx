@@ -4,6 +4,7 @@ import { IconButton } from "@mui/material";
 import { useColorScheme } from "@mui/material/styles";
 import { Brightness1, Brightness2 } from "@mui/icons-material";
 import { writeOverride } from "@/lib/day-night";
+import { grows, sinks } from "@/lib/feedback";
 
 const ICON_SIZE = { xs: 24, sm: 20 };
 const BUTTON_SIZE = { xs: 44, sm: 30 };
@@ -25,7 +26,17 @@ export default function ModeToggle() {
       onClick={toggle}
       aria-label={mode === "dark" ? "昼にする" : "夜にする"}
       color="inherit"
-      sx={{ width: BUTTON_SIZE, height: BUTTON_SIZE, p: 0, mr: BUTTON_INSET }}
+      disableRipple
+      sx={{
+        width: BUTTON_SIZE,
+        height: BUTTON_SIZE,
+        p: 0,
+        mr: BUTTON_INSET,
+        "&:hover": { backgroundColor: "transparent" },
+        "& > svg": { animation: "page-in 0.4s ease" },
+        ...grows(1.15),
+        ...sinks(0.8),
+      }}
     >
       {mode === "dark" ? (
         <Brightness2

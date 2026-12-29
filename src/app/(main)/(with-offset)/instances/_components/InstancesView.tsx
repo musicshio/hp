@@ -65,6 +65,9 @@ type Shader = WebGLProgramParametersWithUniforms;
 
 const SHADOW_MAP = 4096;
 
+const POINTED = 1.06;
+const PRESSED = 0.94;
+
 const cutShadow = (shader: Shader) => {
   shader.fragmentShader = shader.fragmentShader.replace(
     /}\s*$/,
@@ -350,6 +353,7 @@ type Thrown = {
   mass: number;
   wait: number;
   lively: number;
+  scale: number;
   supports: { body: Body; at: Vec3 }[];
 };
 type Things = Map<string, Thrown>;
@@ -567,6 +571,12 @@ function Motion({ floor }: { floor: Floor }) {
     }
     const time = Math.min(delta, 1 / 20);
     drop(time);
+    things.forEach(({ group, scale }) => {
+      if (group.scale.x === scale) return;
+      const next = MathUtils.damp(group.scale.x, scale, 18, time);
+      group.scale.setScalar(Math.abs(next - scale) < 0.001 ? scale : next);
+      invalidate();
+    });
     if (isMoving() || isWaiting()) invalidate();
     if (time === 0 || (!isMoving() && !reducedMotion.matches)) return;
     const steps = Math.max(1, Math.round(time * 120));
@@ -651,6 +661,7 @@ function Thing({ id, shape, order, floor, held, onPress, onGrab, onRelease }: Th
       mass,
       wait: 0.2 + order * INTERVAL,
       lively: 0,
+      scale: 1,
       supports: [],
     });
     return () => {
@@ -677,6 +688,24 @@ function Thing({ id, shape, order, floor, held, onPress, onGrab, onRelease }: Th
     get().invalidate();
   }, [floor, id, held, portrait, get]);
 
+  const touch = useRef({ over: false, state: "free" as "free" | "pressed" | "grabbed" });
+  const respond = useCallback(
+    (change: Partial<typeof touch.current>) => {
+      Object.assign(touch.current, change);
+      const { over, state } = touch.current;
+      const thing = floor.things.get(id);
+      if (thing)
+        thing.scale = state === "pressed" ? PRESSED : over || state === "grabbed" ? POINTED : 1;
+      if (state !== "free") document.body.style.cursor = "grabbing";
+      else document.body.style.cursor = over ? (held ? "pointer" : "grab") : "";
+      get().invalidate();
+    },
+    [floor, id, held, get],
+  );
+  useEffect(() => {
+    if (touch.current.over) respond({});
+  }, [respond]);
+
   const stop = useRef<(() => void) | null>(null);
   useEffect(() => () => stop.current?.(), []);
 
@@ -689,6 +718,7 @@ function Thing({ id, shape, order, floor, held, onPress, onGrab, onRelease }: Th
     controls.enableRotate = false;
     const { body } = thing;
     let grabbed = false;
+    respond({ state: "pressed" });
 
     const { pointerId, clientX, clientY } = e.nativeEvent;
     const plane = new Plane(new Vector3(0, 1, 0), -e.point.y);
@@ -703,6 +733,7 @@ function Thing({ id, shape, order, floor, held, onPress, onGrab, onRelease }: Th
       if (!grabbed) {
         if (Math.hypot(m.clientX - clientX, m.clientY - clientY) < 5) return;
         grabbed = true;
+        respond({ state: "grabbed" });
         unlock(body);
         body.allowSleep = false;
         body.wakeUp();
@@ -730,6 +761,7 @@ function Thing({ id, shape, order, floor, held, onPress, onGrab, onRelease }: Th
       window.removeEventListener("pointerdown", second, true);
       controls.enableRotate = true;
       stop.current = null;
+      respond({ state: "free" });
       if (!grabbed) return;
       thing.hold = null;
       body.allowSleep = true;
@@ -756,9 +788,9 @@ function Thing({ id, shape, order, floor, held, onPress, onGrab, onRelease }: Th
     stop.current = () => end(false);
   };
 
-  const hover = (cursor: string) => (e: ThreeEvent<PointerEvent>) => {
+  const hover = (over: boolean) => (e: ThreeEvent<PointerEvent>) => {
     e.stopPropagation();
-    document.body.style.cursor = cursor;
+    respond({ over });
   };
   useEffect(() => () => void (document.body.style.cursor = ""), []);
 
@@ -770,8 +802,8 @@ function Thing({ id, shape, order, floor, held, onPress, onGrab, onRelease }: Th
         e.stopPropagation();
         if (e.delta < 5) onPress();
       }}
-      onPointerOver={hover("grab")}
-      onPointerOut={hover("")}
+      onPointerOver={hover(true)}
+      onPointerOut={hover(false)}
     >
       {shape.body}
     </group>
@@ -870,6 +902,8 @@ function View() {
       maxDistance={far}
       maxPolarAngle={1.36}
       onChange={keepInside}
+      onStart={() => ref.current?.domElement?.style.setProperty("cursor", "grabbing")}
+      onEnd={() => ref.current?.domElement?.style.removeProperty("cursor")}
     />
   );
 }

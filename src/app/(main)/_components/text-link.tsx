@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Link } from "@mui/material";
+import { sinks } from "@/lib/feedback";
 import { tapArea } from "@/lib/tap-area";
 
 export type TextLinkProps = {
@@ -16,9 +17,21 @@ export default function TextLink({ href, tapInset, children }: TextLinkProps) {
       target="_blank"
       rel="noopener noreferrer"
       color="inherit"
-      sx={{ ...tapArea(tapInset), font: "inherit", textUnderlineOffset: "0.25em" }}
+      underline="none"
+      sx={{
+        ...tapArea(tapInset),
+        ...sinks(0.96),
+        font: "inherit",
+        "& > span": {
+          display: "inline-block",
+          textDecoration: "underline 1px",
+          textUnderlineOffset: "0.25em",
+        },
+        "@media (hover: hover)": { "&:hover > span": { textDecorationThickness: "2px" } },
+        "&:focus-visible > span, &:active > span": { textDecorationThickness: "2px" },
+      }}
     >
-      {children}
+      <span>{children}</span>
     </Link>
   );
 }

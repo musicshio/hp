@@ -2,6 +2,7 @@ import type { MouseEvent } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Box, Typography } from "@mui/material";
+import { sinks } from "@/lib/feedback";
 
 export default function HeaderLink({ href, children }: { href: string; children: string }) {
   const isCurrent = usePathname() === href;
@@ -31,10 +32,15 @@ export default function HeaderLink({ href, children }: { href: string; children:
           backgroundColor: "text.primary",
           transition: "width 0.3s ease",
         },
+        ...sinks(0.94),
+        "&& > *": { transition: "scale 0.3s cubic-bezier(0.16, 1, 0.3, 1), color 0.3s ease" },
         "@media (hover: hover)": {
           "&:hover::before": { width: "100%" },
-          "&:hover > *": { color: "background.default" },
+          "&&:hover > *": { color: "background.default" },
         },
+        "&:focus-visible::before, &:active::before": { width: "100%" },
+        "&:active::before": { transitionDuration: "0s" },
+        "&&:focus-visible > *, &&:active > *": { color: "background.default" },
       }}
     >
       <Typography
@@ -45,7 +51,6 @@ export default function HeaderLink({ href, children }: { href: string; children:
           fontSize: { xs: 16, sm: 12 },
           fontFamily: "var(--font-latin), var(--font-base)",
           fontWeight: 500,
-          transition: "color 0.3s ease",
         }}
       >
         <span data-specimen="Jost">{children}</span>
