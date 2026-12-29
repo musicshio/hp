@@ -1,5 +1,5 @@
 "use client";
-import { Box } from "@mui/system";
+import { Box } from "@mui/material";
 import * as React from "react";
 import Logo from "@/components/logo";
 import Link from "next/link";

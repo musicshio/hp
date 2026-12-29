@@ -40,3 +40,6 @@ next-env.d.ts
 # research output (not part of the site)
 /reports/
 /research_notes/
+
+# editor
+/.idea/
