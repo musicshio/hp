@@ -72,7 +72,7 @@ export default function OwnCode({
   const offset = current < 0 ? 0 : Math.min(end, Math.max(0, (current + 0.5) * LINE - room / 2));
 
   return (
-    <Box ref={ref} aria-hidden sx={{ flex: 1, minWidth: 0, height: "100%", overflow: "hidden" }}>
+    <Box ref={ref} aria-hidden sx={{ height: "100%", overflow: "hidden" }}>
       <Box
         key={file}
         component="pre"
