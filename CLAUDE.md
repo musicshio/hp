@@ -2,7 +2,7 @@
 
 music_shio（shio）の個人サイト。思想を伝えるためにあり、作品はその手段。
 
-デザインや構成に触る前に `CONSTITUTION.md` と `src/lib/design-rules.ts` を読む。
+デザインや構成に触る前に `CONSTITUTION.md` を読む。
 
 ## 開発
 
