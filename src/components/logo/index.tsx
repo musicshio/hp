@@ -1,5 +1,4 @@
-import { Box } from "@mui/system";
-import { BoxProps } from "@mui/system/Box";
+import { Box, type BoxProps } from "@mui/material";
 
 export type LogoProps = BoxProps;
 export default function Logo(props: LogoProps) {
