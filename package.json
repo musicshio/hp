@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "prune-deps": "knip --include dependencies --fix && bun install"
   },
   "dependencies": {
     "@emotion/cache": "^11.14.0",
@@ -35,6 +36,7 @@
     "@types/react-dom": "^19.3.0",
     "eslint": "^10.17.0",
     "eslint-config-next": "^16.5.3",
+    "knip": "^6.59.0",
     "prettier": "3.1.1",
     "typescript": "^5.9.3"
   },
