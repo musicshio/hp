@@ -24,9 +24,9 @@ export default function ModeToggle() {
   return (
     <IconButton
       onClick={toggle}
+      aria-label={mode === "dark" ? "昼にする" : "夜にする"}
       color="inherit"
       disableRipple
-      aria-label={mode === "dark" ? "昼にする" : "夜にする"}
       sx={{
         width: BUTTON_SIZE,
         height: BUTTON_SIZE,

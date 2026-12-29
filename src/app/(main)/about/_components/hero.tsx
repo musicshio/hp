@@ -1,5 +1,6 @@
 import { Box } from "@mui/material";
 import { antique } from "@/lib/fonts";
+import { SHORT_SCREEN } from "@/lib/short-screen";
 import VerticalCopy from "@/app/(main)/_components/vertical-copy";
 import AboutTitle from "./about-title";
 
@@ -26,7 +27,23 @@ const likes = [
 
 export default function Hero() {
   return (
-    <Box position="relative" height="100dvh">
+    <Box
+      sx={{
+        position: "relative",
+        height: "100dvh",
+        [SHORT_SCREEN]: {
+          display: "flex",
+          flexFlow: "row-reverse wrap",
+          justifyContent: "space-between",
+          alignContent: "flex-start",
+          alignItems: "flex-start",
+          overflowY: "auto",
+          "&& > *": { position: "static" },
+          "&& > p": { mt: 4, mb: 3, mr: "18vw", maxHeight: "18em" },
+          "&& > ul": { mt: 4, mb: 3, ml: { xs: 2, sm: 3 } },
+        },
+      }}
+    >
       <AboutTitle />
       <VerticalCopy right={{ xs: "20vw", sm: "24vw" }}>
         アカデミアと社会の隙間に落っこちた曖昧なアーティストです。

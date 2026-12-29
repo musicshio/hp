@@ -17,6 +17,8 @@ export default function MainLayout({ children }: { children: ReactNode }) {
           </Box>
           <Stack direction="row">
             <Stack
+              component="nav"
+              aria-label="ページ"
               direction="row"
               spacing={{ xs: 0, sm: 1 }}
               my="auto"

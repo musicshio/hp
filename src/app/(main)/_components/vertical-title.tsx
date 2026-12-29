@@ -12,6 +12,7 @@ export type VerticalTitleProps = {
   tapInset: string;
   fontSize?: Responsive;
   maxHeight?: Responsive;
+  tabIndex?: number;
 } & ({ href: string } | { icon: ReactNode; pressed: boolean; onPress: () => void });
 
 /** 縦書きの題ひとつ。href があれば外へのリンク、なければ押して切り替えるボタンになる。 */
@@ -19,8 +20,9 @@ export default function VerticalTitle({
   title,
   note,
   tapInset,
-  fontSize = { xs: "1.8vh", sm: "2.6vh" },
+  fontSize = { xs: "max(1.8vh, 0.75rem)", sm: "max(2.6vh, 1.1rem)" },
   maxHeight = { xs: "50dvh", sm: "calc(100dvh - 250px)" },
+  tabIndex,
   ...action
 }: VerticalTitleProps) {
   const style = {
@@ -30,7 +32,7 @@ export default function VerticalTitle({
     fontFamily: `var(--font-latin), ${antique.style.fontFamily}`,
     fontSize,
     lineHeight: 1.6,
-    maxHeight,
+    maxHeight: { xs: `max(${maxHeight.xs}, 14em)`, sm: `max(${maxHeight.sm}, 14em)` },
     "& .title": {
       pr: "0.15em",
       boxDecorationBreak: "clone",
@@ -78,6 +80,7 @@ export default function VerticalTitle({
     return (
       <Link
         href={action.href}
+        tabIndex={tabIndex}
         target="_blank"
         rel="noopener noreferrer"
         color="inherit"
@@ -94,6 +97,7 @@ export default function VerticalTitle({
   return (
     <ButtonBase
       disableRipple
+      tabIndex={tabIndex}
       aria-pressed={action.pressed}
       onClick={action.onPress}
       sx={{

@@ -15,7 +15,7 @@ export default function WebEngineer({ source }: { source: OwnSource }) {
   const [pointed, setPointed] = useState<string | null>(null);
 
   return (
-    <Slide title={pointed ?? "Engineering"} links={links}>
+    <Slide title="Engineering" pointed={pointed} links={links}>
       <Box display="flex" height="100%" gap={{ xs: 2, sm: 4 }}>
         <OwnCode source={source} pointed={pointed} />
         <TechStack pointed={pointed} onPoint={setPointed} />

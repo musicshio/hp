@@ -3,9 +3,10 @@ import VerticalTitle from "./vertical-title";
 
 export type VerticalTitlesProps = {
   items: { title: string; year?: number; href: string }[];
+  tabIndex?: number;
 };
 
-export default function VerticalTitles({ items }: VerticalTitlesProps) {
+export default function VerticalTitles({ items, tabIndex }: VerticalTitlesProps) {
   return (
     <Box
       component="ul"
@@ -30,6 +31,7 @@ export default function VerticalTitles({ items }: VerticalTitlesProps) {
             title={title}
             note={year}
             href={href}
+            tabIndex={tabIndex}
             tapInset={items.length > 1 ? "-12px -2vw" : "-16px"}
           />
         </li>
