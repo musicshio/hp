@@ -10,7 +10,7 @@ export default function Layout({ children }: LayoutProps) {
     <MainLayout>
       <Fog />
       {/* 最初に開いたときだけ、中身がゆっくり現れる。ページを移るときの入れ替えは template が受け持つ */}
-      <div className="site-enter">{children}</div>
+      <main className="site-enter">{children}</main>
     </MainLayout>
   );
 }

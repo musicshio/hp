@@ -9,7 +9,11 @@ const scheme = (mode: "day" | "night") => ({
     primary: { main: palette.foreground[mode], contrastText: palette.background[mode] },
     secondary: { main: palette.vermilion[mode], contrastText: palette.background[mode] },
     background: { default: palette.background[mode], paper: palette.card[mode] },
-    text: { primary: palette.foreground[mode], secondary: withAlpha(palette.foreground[mode], 0.62) },
+    text: {
+      primary: palette.foreground[mode],
+      secondary: withAlpha(palette.foreground[mode], 0.62),
+      disabled: withAlpha(palette.foreground[mode], mode === "day" ? 0.48 : 0.5),
+    },
     divider: withAlpha(palette.foreground[mode], mode === "day" ? 0.14 : 0.12),
   },
 });

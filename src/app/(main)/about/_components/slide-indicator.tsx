@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Box, Stack } from "@mui/material";
 
-const DOT_GAP = 12;
+const DOT_GAP = 16;
 const dotSize = (isCurrent: boolean) => (isCurrent ? 12 : 8);
 
 type SlideIndicatorProps = {
@@ -19,6 +19,8 @@ export default function SlideIndicator({ names, current, onSelect }: SlideIndica
 
   return (
     <Stack
+      component="nav"
+      aria-label="About の中"
       onPointerLeave={() => setPointed(null)}
       sx={{
         position: "fixed",

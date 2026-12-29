@@ -5,13 +5,16 @@ import { usePathname } from "next/navigation";
 import { Box, BoxProps, Stack, Typography } from "@mui/material";
 import Offset from "@/app/(main)/about/_components/Offset";
 import TitleLinks, { TitleLink } from "./title-links";
+import { SHORT_SCREEN } from "@/lib/short-screen";
 import TitleText from "@/app/(main)/_components/title-text";
 
 export type SlideProps = {
   title: string;
+  pointed?: string | null;
   links: TitleLink[];
   children: ReactNode;
   backdrop?: ReactNode;
+  scrollable?: boolean;
   sx?: BoxProps["sx"];
   titleGuide?: ReactNode;
   titleAside?: ReactNode;
@@ -20,20 +23,30 @@ export type SlideProps = {
 
 export default function Slide({
   title,
+  pointed = null,
   links,
   children,
   backdrop,
+  scrollable = false,
   titleGuide,
   titleAside,
   onTitlePoint,
   sx,
 }: SlideProps) {
-  const current = usePathname() === `/about/${title.toLowerCase()}`;
+  const current = usePathname() === `/about/${title.toLowerCase()}` && pointed === null;
 
   const pr = backdrop ? { xs: 2, sm: 3 } : { xs: 6, sm: 9 };
 
   return (
-    <Stack height={"100dvh"} position={"relative"} overflow={"hidden"} sx={sx}>
+    <Stack
+      height={"100dvh"}
+      position={"relative"}
+      overflow={"hidden"}
+      sx={[
+        scrollable && { [SHORT_SCREEN]: { overflowY: "auto" } },
+        ...(Array.isArray(sx) ? sx : [sx]),
+      ]}
+    >
       {backdrop}
       <Offset />
       <Stack
@@ -45,6 +58,7 @@ export default function Slide({
       >
         <Typography
           variant="h2"
+          component="h1"
           aria-label={title}
           onPointerEnter={onTitlePoint}
           onPointerLeave={onTitlePoint}
@@ -58,7 +72,7 @@ export default function Slide({
             }),
           }}
         >
-          <TitleText text={title} current={current} />
+          <TitleText text={pointed ?? title} current={current} />
           {titleGuide}
         </Typography>
         {titleAside}
@@ -72,6 +86,7 @@ export default function Slide({
           pr,
           pt: { xs: 3, sm: 4 },
           pb: { xs: 3, sm: 4 },
+          ...(scrollable && { [SHORT_SCREEN]: { flex: "none" } }),
         }}
       >
         {children}

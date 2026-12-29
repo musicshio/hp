@@ -23,6 +23,7 @@ export default function ModeToggle() {
   return (
     <IconButton
       onClick={toggle}
+      aria-label={mode === "dark" ? "昼にする" : "夜にする"}
       color="inherit"
       sx={{ width: BUTTON_SIZE, height: BUTTON_SIZE, p: 0, mr: BUTTON_INSET }}
     >

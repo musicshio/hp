@@ -15,7 +15,7 @@ const parts: [selector: string, target: Target][] = [
   ["header button", { file: "toggle", text: "<IconButton" }],
   ['a[href="https://github.com/musicshio"]', { file: "engineering", text: 'name: "GitHub"' }],
   ['a[href="https://zenn.dev/music_shio"]', { file: "engineering", text: 'name: "Zenn"' }],
-  ['h2[aria-label="Engineering"]', { file: "engineering", text: "<Slide title" }],
+  ['h1[aria-label="Engineering"]', { file: "engineering", text: "<Slide title" }],
   ...["About", "Thoughts", "Engineering", "Music", "Design"].map((name): [string, Target] => [
     `button[aria-label="${name}"]`,
     { file: "slides", text: `name: "${name}"` },

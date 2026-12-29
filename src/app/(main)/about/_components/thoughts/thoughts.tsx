@@ -23,7 +23,7 @@ const thoughts = [
 
 export default function Thoughts() {
   return (
-    <Slide title="Thoughts" links={links}>
+    <Slide title="Thoughts" links={links} scrollable>
       <VerticalTitles
         items={thoughts.map(({ title, year, id }) => ({
           title,

@@ -9,6 +9,7 @@ export default function HeaderLogo() {
     <Box
       component={Link}
       href="/"
+      aria-label="music_shio"
       sx={{ display: "flex", alignItems: "center", minHeight: { xs: 44, sm: "auto" } }}
     >
       <Logo height={"30px"} width={"40px"} />
