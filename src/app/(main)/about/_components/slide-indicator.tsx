@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Box, Stack } from "@mui/material";
+import { grows, sinks } from "@/lib/feedback";
 
 const DOT_GAP = 12;
 const dotSize = (isCurrent: boolean) => (isCurrent ? 12 : 8);
@@ -37,6 +38,7 @@ export default function SlideIndicator({ names, current, onSelect }: SlideIndica
             component="button"
             type="button"
             aria-label={name}
+            data-pointed={index === pointed}
             aria-current={isCurrent || undefined}
             onClick={() => onSelect(index)}
             onPointerEnter={(e) => e.pointerType === "mouse" && setPointed(index)}
@@ -51,6 +53,8 @@ export default function SlideIndicator({ names, current, onSelect }: SlideIndica
               height: dotSize(isCurrent) + DOT_GAP,
               cursor: "pointer",
               transition: "height 0.3s ease",
+              ...grows(1.25),
+              ...sinks(0.7, "width", "height", "background-color"),
             }}
           >
             <Box
@@ -59,8 +63,7 @@ export default function SlideIndicator({ names, current, onSelect }: SlideIndica
                 width: dotSize(isCurrent),
                 height: dotSize(isCurrent),
                 borderRadius: "50%",
-                backgroundColor: isCurrent ? "text.primary" : "text.disabled",
-                transition: "all 0.3s ease",
+                backgroundColor: isCurrent || index === pointed ? "text.primary" : "text.disabled",
               }}
             />
           </Box>

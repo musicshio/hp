@@ -117,7 +117,7 @@ export default function Designer() {
             </Box>
             {tools.map((logo, i) => (
               <Box key={logo[0]} sx={{ gridArea: `1 / ${i + 1}`, display: "flex" }}>
-                <LogoButton logo={logo} onPoint={setPointed} />
+                <LogoButton logo={logo} pointed={logo[0] === pointed} onPoint={setPointed} />
               </Box>
             ))}
           </Box>
