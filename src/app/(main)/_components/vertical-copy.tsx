@@ -7,7 +7,7 @@ type VerticalCopyProps = Pick<BoxProps, "left" | "right" | "fontSize"> & { child
 export default function VerticalCopy({
   left,
   right,
-  fontSize = { xs: "2.4vh", sm: "2.75vh" },
+  fontSize = { xs: "max(2.4vh, 1rem)", sm: "max(2.75vh, 1.1rem)" },
   children,
 }: VerticalCopyProps) {
   return (
@@ -21,9 +21,10 @@ export default function VerticalCopy({
         writingMode: "vertical-rl",
         fontFamily: antique.style.fontFamily,
         fontSize,
-        lineHeight: 1,
+        lineHeight: 1.6,
+        mx: "-0.3em",
         letterSpacing: "0.06em",
-        whiteSpace: "nowrap",
+        maxHeight: { xs: "80vh", sm: "86vh" },
       }}
     >
       {children}

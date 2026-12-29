@@ -5,6 +5,7 @@ import { Box, Stack } from "@mui/material";
 import PlayArrowIcon from "@mui/icons-material/PlayArrow";
 import StopIcon from "@mui/icons-material/Stop";
 import VerticalTitle from "@/app/(main)/_components/vertical-title";
+import { SHORT_SCREEN } from "@/lib/short-screen";
 import Slide from "@/app/(main)/about/_components/slide";
 
 const links = [
@@ -50,12 +51,13 @@ export default function Music() {
   const [loaded, setLoaded] = useState<Track | null>(null);
 
   return (
-    <Slide title="Music" links={links}>
+    <Slide title="Music" links={links} scrollable>
       <Stack
         height={"100%"}
         direction={{ xs: "column", sm: "row-reverse" }}
         justifyContent={"space-between"}
         gap={{ xs: 3, sm: 6 }}
+        sx={{ [SHORT_SCREEN]: { flexDirection: "column", height: "auto" } }}
       >
         <Stack
           component="ul"
@@ -72,7 +74,7 @@ export default function Music() {
                   title={track.name}
                   note={[track.credit, track.year].filter(Boolean).join(" ")}
                   tapInset="-12px -8px"
-                  fontSize={{ xs: "1.9vh", sm: "2.9vh" }}
+                  fontSize={{ xs: "max(1.9vh, 0.75rem)", sm: "max(2.9vh, 1.2rem)" }}
                   maxHeight={{ xs: "46dvh", sm: "calc(100dvh - 250px)" }}
                   icon={
                     <Icon

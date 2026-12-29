@@ -140,19 +140,21 @@ export default function VerticalSlides({ initialSlide, source }: VerticalSlidesP
     container.scrollTop = index * container.clientHeight;
   }, [pathname, select]);
 
+  useEffect(() => {
+    document.title = `${names[current]} | music_shio`;
+  }, [current]);
+
   const contents = useMemo(
     () =>
-      slides.map(({ id, Content }) => (
-        <Box key={id} sx={{ height: "100dvh", scrollSnapAlign: "start", scrollSnapStop: "always" }}>
-          {id === "hero" ? (
-            <Hero />
-          ) : (
-            <NoSsr>
-              <Content source={source} />
-            </NoSsr>
-          )}
-        </Box>
-      )),
+      slides.map(({ id, Content }) =>
+        id === "hero" ? (
+          <Hero key={id} />
+        ) : (
+          <NoSsr key={id}>
+            <Content source={source} />
+          </NoSsr>
+        ),
+      ),
     [source],
   );
 
@@ -173,8 +175,16 @@ export default function VerticalSlides({ initialSlide, source }: VerticalSlidesP
         },
       }}
     >
-      {contents}
       <SlideIndicator names={names} current={current} onSelect={goTo} />
+      {contents.map((content, index) => (
+        <Box
+          key={slides[index].id}
+          inert={index !== current}
+          sx={{ height: "100dvh", scrollSnapAlign: "start", scrollSnapStop: "always" }}
+        >
+          {content}
+        </Box>
+      ))}
     </Box>
   );
 }

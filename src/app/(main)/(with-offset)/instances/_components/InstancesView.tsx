@@ -406,6 +406,9 @@ const CALM = 5;
 
 const INTERVAL = 0.18;
 
+const SETTLE_STEP = 1 / 120;
+const SETTLE_LIMIT = 10;
+
 const between = (min: number, max: number) => min + Math.random() * (max - min);
 
 const spotFor = (absent: boolean, portrait: boolean): [x: number, z: number] => {
@@ -501,6 +504,7 @@ const usePortrait = () => useThree(({ size }) => size.width < size.height);
 
 function Motion({ floor }: { floor: Floor }) {
   const portrait = usePortrait();
+  const [reducedMotion] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)"));
 
   useEffect(() => {
     const { x, z } = boundsFor(portrait);
@@ -545,22 +549,36 @@ function Motion({ floor }: { floor: Floor }) {
     const { world, things } = floor;
     const isMoving = () =>
       world.bodies.some((b) => b.type !== Body.STATIC && b.sleepState !== Body.SLEEPING);
+    const isWaiting = () => Array.from(things.values()).some(({ group }) => !group.visible);
+    const drop = (time: number) =>
+      things.forEach((thing) => {
+        if (thing.group.visible) return;
+        thing.wait -= time;
+        if (thing.wait > 0) return;
+        thing.group.visible = true;
+        world.addBody(thing.body);
+      });
+    if (reducedMotion.matches && isWaiting()) {
+      for (let t = 0; t < SETTLE_LIMIT && (isWaiting() || isMoving()); t += SETTLE_STEP) {
+        drop(SETTLE_STEP);
+        world.step(SETTLE_STEP);
+      }
+      things.forEach(({ body, hold }) => {
+        if (hold || body.sleepState === Body.SLEEPING) return;
+        body.sleep();
+        body.dispatchEvent(Body.sleepEvent);
+      });
+    }
     const time = Math.min(delta, 1 / 20);
-    things.forEach((thing) => {
-      if (thing.group.visible) return;
-      thing.wait -= time;
-      if (thing.wait > 0) return;
-      thing.group.visible = true;
-      world.addBody(thing.body);
-    });
+    drop(time);
     things.forEach(({ group, scale }) => {
       if (group.scale.x === scale) return;
       const next = MathUtils.damp(group.scale.x, scale, 18, time);
       group.scale.setScalar(Math.abs(next - scale) < 0.001 ? scale : next);
       invalidate();
     });
-    if (isMoving() || Array.from(things.values()).some(({ group }) => !group.visible)) invalidate();
-    if (time === 0 || !isMoving()) return;
+    if (isMoving() || isWaiting()) invalidate();
+    if (time === 0 || (!isMoving() && !reducedMotion.matches)) return;
     const steps = Math.max(1, Math.round(time * 120));
     for (let i = 0; i < steps; i++) {
       things.forEach(({ body, hold }) => {
@@ -571,7 +589,7 @@ function Motion({ floor }: { floor: Floor }) {
           (hold.y - p.y) * 7,
           hold.z === undefined ? 0 : (hold.z - p.z) * 25,
         );
-        body.angularVelocity.set(0, hold.x === undefined ? 0.6 : 0, 0);
+        body.angularVelocity.set(0, hold.x === undefined && !reducedMotion.matches ? 0.6 : 0, 0);
       });
       world.step(time / steps);
     }
@@ -968,7 +986,15 @@ export default function InstancesView({ instances }: InstancesViewProps) {
 
   return (
     <>
-      <Box position={"fixed"} zIndex={0} top={0} left={0} width={"100vw"} height={"100dvh"}>
+      <Box
+        aria-hidden
+        position={"fixed"}
+        zIndex={0}
+        top={0}
+        left={0}
+        width={"100vw"}
+        height={"100dvh"}
+      >
         {settled && (
           <Canvas
             frameloop="demand"
@@ -1008,17 +1034,23 @@ export default function InstancesView({ instances }: InstancesViewProps) {
       </Box>
 
       <Box component="ul" sx={visuallyHidden}>
-        {instances.map(({ id, title, url }) => (
+        {instances.map(({ id, title, year, url }) => (
           <li key={id}>
-            <a href={url} target="_blank" rel="noopener noreferrer" onFocus={() => setHeldId(id)}>
-              {title}
+            <a
+              href={url}
+              target="_blank"
+              rel="noopener noreferrer"
+              onFocus={() => setHeldId(id)}
+              onBlur={() => setHeldId(null)}
+            >
+              {[title, year].filter(Boolean).join(" ")}
             </a>
           </li>
         ))}
       </Box>
 
       <Box
-        aria-live="polite"
+        aria-hidden
         sx={{
           px: { xs: 2, sm: 3 },
           py: { xs: 3, sm: 4 },
@@ -1031,7 +1063,10 @@ export default function InstancesView({ instances }: InstancesViewProps) {
         }}
       >
         {held && (
-          <VerticalTitles items={[{ title: held.title, year: held.year, href: held.url }]} />
+          <VerticalTitles
+            items={[{ title: held.title, year: held.year, href: held.url }]}
+            tabIndex={-1}
+          />
         )}
       </Box>
     </>

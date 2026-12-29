@@ -64,7 +64,8 @@ export default function Designer() {
 
   return (
     <Slide
-      title={pointed ?? "Design"}
+      title="Design"
+      pointed={pointed}
       links={[]}
       sx={grid}
       backdrop={<Guides />}
@@ -72,7 +73,7 @@ export default function Designer() {
       onTitlePoint={onLatin}
       titleAside={
         <Box
-          aria-live="polite"
+          aria-hidden
           sx={{
             fontFamily: `var(--font-latin), ${antique.style.fontFamily}`,
             fontSize: u(2),
