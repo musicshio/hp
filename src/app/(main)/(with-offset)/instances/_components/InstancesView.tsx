@@ -293,6 +293,25 @@ const shapes: Record<string, Shape> = {
     size: [0.3, 0.3, 0.3],
     body: <Hull points={icosahedron} />,
   },
+  "what-8k-sees": {
+    size: [0.48, 0.305, 0.06],
+    body: (
+      <>
+        {[-0.1325, 0.1325].map((y) => (
+          <mesh key={y} castShadow receiveShadow position={[0, y, 0]}>
+            <boxGeometry args={[0.48, 0.04, 0.06]} />
+            <Ink />
+          </mesh>
+        ))}
+        {[-0.22, 0.22].map((x) => (
+          <mesh key={x} castShadow receiveShadow position={[x, 0, 0]}>
+            <boxGeometry args={[0.04, 0.225, 0.06]} />
+            <Ink />
+          </mesh>
+        ))}
+      </>
+    ),
+  },
   "neo-nenga": {
     size: [0.3, 0.3, 0.3],
     body: (
