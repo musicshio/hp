@@ -559,6 +559,11 @@ function Motion({ floor }: { floor: Floor }) {
         drop(SETTLE_STEP);
         world.step(SETTLE_STEP);
       }
+      things.forEach(({ body, hold }) => {
+        if (hold || body.sleepState === Body.SLEEPING) return;
+        body.sleep();
+        body.dispatchEvent(Body.sleepEvent);
+      });
     }
     const time = Math.min(delta, 1 / 20);
     drop(time);
