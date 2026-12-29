@@ -18,7 +18,7 @@ export default function WebEngineer({ source }: { source: OwnSource }) {
     <Slide title={pointed ?? "Engineering"} links={links}>
       <Box display="flex" height="100%" gap={{ xs: 2, sm: 4 }}>
         <OwnCode source={source} pointed={pointed} />
-        <TechStack onPoint={setPointed} />
+        <TechStack pointed={pointed} onPoint={setPointed} />
       </Box>
     </Slide>
   );

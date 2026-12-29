@@ -47,6 +47,7 @@ const tracks: Track[] = [
 
 export default function Music() {
   const [playing, setPlaying] = useState<Track | null>(null);
+  const [loaded, setLoaded] = useState<Track | null>(null);
 
   return (
     <Slide title="Music" links={links}>
@@ -73,23 +74,40 @@ export default function Music() {
                   tapInset="-12px -8px"
                   fontSize={{ xs: "1.9vh", sm: "2.9vh" }}
                   maxHeight={{ xs: "46dvh", sm: "calc(100dvh - 250px)" }}
-                  icon={<Icon aria-hidden sx={{ fontSize: "0.9em", width: "calc(1.6em / 0.9)" }} />}
+                  icon={
+                    <Icon
+                      aria-hidden
+                      sx={{
+                        fontSize: "0.9em",
+                        width: "calc(1.6em / 0.9)",
+                        ...(isPlaying &&
+                          loaded !== track && {
+                            animation: "page-in 0.5s ease-in-out infinite alternate",
+                          }),
+                      }}
+                    />
+                  }
                   pressed={isPlaying}
-                  onPress={() => setPlaying(isPlaying ? null : track)}
+                  onPress={() => {
+                    setLoaded(null);
+                    setPlaying(isPlaying ? null : track);
+                  }}
                 />
               </li>
             );
           })}
         </Stack>
         <Box flex={1} minWidth={0} display={"flex"} alignItems={"flex-end"}>
-          {playing && <Player key={playing.name} track={playing} />}
+          {playing && (
+            <Player key={playing.name} track={playing} onLoad={() => setLoaded(playing)} />
+          )}
         </Box>
       </Stack>
     </Slide>
   );
 }
 
-function Player({ track }: { track: Track }) {
+function Player({ track, onLoad }: { track: Track; onLoad: () => void }) {
   const isYoutube = "youtube" in track;
   const src = isYoutube
     ? `https://www.youtube.com/embed/${track.youtube}?autoplay=1`
@@ -101,6 +119,7 @@ function Player({ track }: { track: Track }) {
     <Box
       component="iframe"
       src={src}
+      onLoad={onLoad}
       title={track.name}
       allow="autoplay; encrypted-media; picture-in-picture"
       referrerPolicy="strict-origin-when-cross-origin"
