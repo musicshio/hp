@@ -65,3 +65,20 @@ test("動きを減らす設定で背景の霧が止まる", async ({ page }) => 
   await page.waitForTimeout(1500);
   expect((await page.screenshot({ animations: "allow" })).equals(before)).toBe(true);
 });
+
+for (let visit = 1; visit <= 6; visit++) {
+  test(`動きを減らす設定で Instances の立体が止まっている ${visit} 回目`, async ({ page }) => {
+    await open(page, "/instances");
+    const canvas = page.locator("canvas[data-engine]");
+    await expect(canvas).toBeVisible();
+    await page.addStyleTag({ content: "canvas:not([data-engine]) { visibility: hidden; }" });
+    const shoot = () => page.screenshot({ animations: "allow" });
+    await canvas.evaluate((node) => (node.style.visibility = "hidden"));
+    const empty = await shoot();
+    await canvas.evaluate((node) => (node.style.visibility = ""));
+    await expect.poll(async () => (await shoot()).equals(empty), { timeout: 15_000 }).toBe(false);
+    const before = await shoot();
+    await page.waitForTimeout(1500);
+    expect((await shoot()).equals(before)).toBe(true);
+  });
+}
