@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Box, ButtonBase, Link } from "@mui/material";
 import { antique } from "@/lib/fonts";
+import { sinks } from "@/lib/feedback";
 import { tapArea } from "@/lib/tap-area";
 
 type Responsive = { xs: string; sm: string };
@@ -24,6 +25,7 @@ export default function VerticalTitle({
 }: VerticalTitleProps) {
   const style = {
     ...tapArea(tapInset),
+    ...sinks(0.98),
     writingMode: "vertical-rl",
     fontFamily: `var(--font-latin), ${antique.style.fontFamily}`,
     fontSize,
@@ -33,12 +35,15 @@ export default function VerticalTitle({
       pr: "0.15em",
       boxDecorationBreak: "clone",
       WebkitBoxDecorationBreak: "clone",
-      background: "linear-gradient(currentColor, currentColor) no-repeat right / 0 100%",
+      background: "linear-gradient(currentColor, currentColor) no-repeat right top / 2px 0",
     },
     "&:hover .title, &:focus-visible .title, &[aria-pressed=true] .title": {
       backgroundSize: "2px 100%",
     },
-    "@media (hover: none)": { "&& .title": { backgroundSize: "1px 100%" } },
+    "@media (hover: none)": {
+      "&& .title": { backgroundSize: "1px 100%" },
+      "&&:active .title": { backgroundSize: "2px 100%" },
+    },
   };
 
   const text = (
@@ -79,7 +84,9 @@ export default function VerticalTitle({
         underline="none"
         sx={{ ...style, display: "block" }}
       >
-        {text}
+        <Box component="span" sx={{ display: "block" }}>
+          {text}
+        </Box>
       </Link>
     );
   }

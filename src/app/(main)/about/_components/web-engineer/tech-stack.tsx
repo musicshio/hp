@@ -71,10 +71,11 @@ const columns: Logo[][] = [
 ];
 
 export type TechStackProps = {
+  pointed: string | null;
   onPoint: (name: string | null) => void;
 };
 
-export default function TechStack({ onPoint }: TechStackProps) {
+export default function TechStack({ pointed, onPoint }: TechStackProps) {
   return (
     <Box
       onPointerLeave={(e) => e.pointerType === "mouse" && onPoint(null)}
@@ -91,7 +92,7 @@ export default function TechStack({ onPoint }: TechStackProps) {
       {columns.map((column) => (
         <Box key={column[0][0]} display="flex" flexDirection="column">
           {column.map((logo) => (
-            <LogoButton key={logo[0]} logo={logo} onPoint={onPoint} />
+            <LogoButton key={logo[0]} logo={logo} pointed={logo[0] === pointed} onPoint={onPoint} />
           ))}
         </Box>
       ))}
