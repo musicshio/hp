@@ -80,7 +80,7 @@ export default function VerticalSlides({ initialSlide, source }: VerticalSlidesP
       gsap.to(container, {
         scrollTop: top,
         duration: reduced ? 0 : slideChangeSeconds,
-        ease: "expo.out",
+        ease: "power3.out",
         overwrite: true,
       });
       replacePath(slides[index].path);
