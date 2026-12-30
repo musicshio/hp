@@ -27,7 +27,7 @@ export default function VerticalTitle({
 }: VerticalTitleProps) {
   const style = {
     ...tapArea(tapInset),
-    ...sinks(0.98),
+    ...sinks(),
     writingMode: "vertical-rl",
     fontFamily: `var(--font-latin), ${antique.style.fontFamily}`,
     fontSize,

@@ -30,10 +30,12 @@ export default function HeaderLink({ href, children }: { href: string; children:
           inset: "0 auto 0 0",
           width: 0,
           backgroundColor: "text.primary",
-          transition: "width 0.3s ease",
+          transition: "width var(--motion-background-fill)",
         },
-        ...sinks(0.94),
-        "&& > *": { transition: "scale 0.3s cubic-bezier(0.16, 1, 0.3, 1), color 0.3s ease" },
+        ...sinks(),
+        "&& > *": {
+          transition: "scale var(--motion-state-change), color var(--motion-background-fill)",
+        },
         "@media (hover: hover)": {
           "&:hover::before": { width: "100%" },
           "&&:hover > *": { color: "background.default" },

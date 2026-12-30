@@ -24,7 +24,7 @@ export default function ModeToggle() {
   return (
     <IconButton
       onClick={toggle}
-      aria-label={mode === "dark" ? "昼にする" : "夜にする"}
+      aria-label={mode === "dark" ? "ライトモードに切り替え" : "ダークモードに切り替え"}
       color="inherit"
       disableRipple
       sx={{
@@ -33,9 +33,9 @@ export default function ModeToggle() {
         p: 0,
         mr: BUTTON_INSET,
         "&:hover": { backgroundColor: "transparent" },
-        "& > svg": { animation: "page-in 0.4s ease" },
+        "& > svg": { animation: "page-in var(--motion-icon-change)" },
         ...grows(1.15),
-        ...sinks(0.8),
+        ...sinks(),
       }}
     >
       {mode === "dark" ? (

@@ -1,0 +1,40 @@
+:root {
+  --foreground: #000000;
+  --background: #ffffff;
+  --muted: rgba(0, 0, 0, 0.48);
+  --border: rgba(0, 0, 0, 0.14);
+}
+
+.dark {
+  --foreground: #ffffff;
+  --background: #000000;
+  --muted: rgba(255, 255, 255, 0.5);
+  --border: rgba(255, 255, 255, 0.12);
+}
+
+:root {
+  --motion-enter: 3000ms ease-out;
+  --motion-enter-duration: 3000ms;
+  --motion-color-mode: 1200ms ease;
+  --motion-color-mode-duration: 1200ms;
+  --motion-page-out: 200ms ease;
+  --motion-page-out-duration: 200ms;
+  --motion-page-in: 350ms ease 150ms;
+  --motion-page-in-duration: 350ms;
+  --motion-title-change: 400ms cubic-bezier(0.6, 0, 0.1, 1);
+  --motion-title-change-duration: 400ms;
+  --motion-title-change-step: 40ms;
+  --motion-state-change: 300ms cubic-bezier(0.16, 1, 0.3, 1);
+  --motion-state-change-duration: 300ms;
+  --motion-background-fill: 300ms ease;
+  --motion-background-fill-duration: 300ms;
+  --motion-slide-change: 700ms;
+  --motion-icon-change: 400ms ease;
+  --motion-icon-change-duration: 400ms;
+  --motion-label-enter: 150ms ease;
+  --motion-label-enter-duration: 150ms;
+  --motion-label-move: 250ms cubic-bezier(0.16, 1, 0.3, 1);
+  --motion-label-move-duration: 250ms;
+  --motion-loading: 500ms ease-in-out;
+  --motion-loading-duration: 500ms;
+}

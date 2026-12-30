@@ -20,7 +20,7 @@ export default function TextLink({ href, tapInset, children }: TextLinkProps) {
       underline="none"
       sx={{
         ...tapArea(tapInset),
-        ...sinks(0.96),
+        ...sinks(),
         font: "inherit",
         "& > span": {
           display: "inline-block",
