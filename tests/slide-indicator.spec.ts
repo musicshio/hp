@@ -1,0 +1,79 @@
+import { expect, test, type Page } from "@playwright/test";
+import { open } from "./a11y/site";
+
+const nav = (page: Page) => page.getByRole("navigation", { name: "スライド" });
+const markerRow = (page: Page) =>
+  nav(page).evaluate((node) => {
+    const { top, height } = node.querySelector("[data-mode]")!.getBoundingClientRect();
+    return (top - node.getBoundingClientRect().top) / height;
+  });
+
+for (const reducedMotion of ["reduce", "no-preference"] as const) {
+  test.describe(reducedMotion, () => {
+    test.use({ contextOptions: { reducedMotion } });
+
+    test("大きいドットが選んだスライドまで移動する", async ({ page }) => {
+      await open(page, "/about");
+      await nav(page).getByRole("button", { name: "Music" }).click();
+      await expect(page).toHaveURL(/\/about\/music$/);
+      await expect.poll(() => markerRow(page)).toBeCloseTo(3, 1);
+    });
+
+    test("マウスで列の外まで引いても、離すと列に戻る", async ({ page }) => {
+      await open(page, "/about");
+      const { x, y, width, height } = (await nav(page).boundingBox())!;
+      const pull = () =>
+        nav(page).evaluate(
+          (node) =>
+            node.querySelector("[data-mode]")!.getBoundingClientRect().left -
+            node.getBoundingClientRect().left,
+        );
+      await page.mouse.move(x + width / 2, y + height * 0.1);
+      await page.mouse.down();
+      await page.mouse.move(x - 200, y + height + 100, { steps: 12 });
+      await expect.poll(pull).toBeLessThan(-8);
+      expect(await pull()).toBeGreaterThan(-12);
+      await page.mouse.up();
+      await expect(page).toHaveURL(/\/about\/design$/);
+      await expect.poll(pull).toBeCloseTo(0, 1);
+      await expect.poll(() => markerRow(page)).toBeCloseTo(4, 1);
+    });
+
+    test.describe("SP", () => {
+      test.use({ viewport: { width: 375, height: 812 }, isMobile: true, hasTouch: true });
+
+      test("ドットの列をドラッグしてスライドを切り替える", async ({ page }) => {
+        await open(page, "/about");
+        const { x, y, width, height } = (await nav(page).boundingBox())!;
+        const row = height / 5;
+        const client = await page.context().newCDPSession(page);
+        const touch = (type: "touchStart" | "touchMove", at: number) =>
+          client.send("Input.dispatchTouchEvent", {
+            type,
+            touchPoints: [{ x: x + width / 2, y: y + row * (at + 0.5) }],
+          });
+        const current = nav(page).locator("[aria-current]");
+
+        await touch("touchStart", 0);
+        for (let at = 0.25; at <= 3.25; at += 0.25) await touch("touchMove", at);
+        await expect(current).toHaveAccessibleName("Music");
+        await expect.poll(() => markerRow(page)).toBeCloseTo(3.25, 1);
+        await expect(nav(page).getByText("Music")).toBeVisible();
+
+        for (let at = 3; at >= 1.75; at -= 0.25) await touch("touchMove", at);
+        await client.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+        await expect(current).toHaveAccessibleName("Engineering");
+        await expect(page).toHaveURL(/\/about\/engineering$/);
+        await expect.poll(() => markerRow(page)).toBeCloseTo(2, 1);
+        await expect(nav(page).getByText("Engineering")).toBeHidden();
+        const slide = () =>
+          nav(page).evaluate(({ parentElement: at }) => at!.scrollTop / at!.clientHeight);
+        await expect.poll(slide).toBeCloseTo(2, 2);
+
+        await nav(page).getByRole("button", { name: "Design" }).tap();
+        await expect(page).toHaveURL(/\/about\/design$/);
+        await expect.poll(() => markerRow(page)).toBeCloseTo(4, 1);
+      });
+    });
+  });
+}
