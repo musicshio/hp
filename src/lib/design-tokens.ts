@@ -5,6 +5,7 @@ type ColorToken = { $value: { colorSpace: string; components: number[]; alpha?: 
 const { light, dark } = tokens.color;
 
 export const slideChangeSeconds = tokens.motion["slide-change"].$value.value / 1000;
+export const viewTurnSeconds = tokens.motion["view-turn"].$value.value / 1000;
 
 export type Mode = "light" | "dark";
 export type ColorName = keyof typeof light & keyof typeof dark;

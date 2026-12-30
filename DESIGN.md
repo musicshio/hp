@@ -75,6 +75,8 @@ motion:
     timingFunction: ease
   slide-change:
     duration: 500ms
+  view-turn:
+    duration: 240000ms
   icon-change:
     duration: 400ms
     timingFunction: ease
@@ -180,6 +182,7 @@ music_shio の個人サイト。配色はモノクロで、縦書きの文章を
 | ページ移動時の見出し     | 1文字ずつ縦にスライドして入れ替わる。1文字ごとに `title-change-step`（40ms）ずつ長くなる    | `title-change`（400ms cubic-bezier(0.6, 0, 0.1, 1)）          |
 | ライト／ダークの切り替え | 背景色と文字色が変わり、アイコンがフェードインで入れ替わる                                  | `color-mode`（1200ms ease）、`icon-change`（400ms ease）      |
 | スライドの移動           | 縦にスクロールする。イージングは GSAP の `power3.out`。タッチ端末では標準のスクロールを使う | `slide-change`（500ms）                                       |
+| Instances の視点         | 何もしなくても、ゆっくり回り続ける。操作している間は止まり、離すと少しずつ元の速さに戻る    | `view-turn`（240000ms）                                       |
 
 ### Interaction
 
