@@ -30,7 +30,7 @@ export default function LogoButton({ logo: [name, Icon], pointed, onPoint }: Log
         placeItems: "center",
         fontSize: "calc(var(--cell) * 0.62)",
         ...grows(1.1),
-        ...sinks(0.85),
+        ...sinks(),
       }}
     >
       <Icon aria-hidden />

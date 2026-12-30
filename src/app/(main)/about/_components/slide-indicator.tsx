@@ -21,7 +21,7 @@ export default function SlideIndicator({ names, current, onSelect }: SlideIndica
   return (
     <Stack
       component="nav"
-      aria-label="About の中"
+      aria-label="スライド"
       onPointerLeave={() => setPointed(null)}
       sx={{
         position: "fixed",
@@ -56,7 +56,7 @@ export default function SlideIndicator({ names, current, onSelect }: SlideIndica
               cursor: "pointer",
               transition: "height 0.3s ease",
               ...grows(1.25),
-              ...sinks(0.7, "width", "height", "background-color"),
+              ...sinks("width", "height", "background-color"),
             }}
           >
             <Box
@@ -93,8 +93,8 @@ function Label({ name, top }: { name: string; top: number }) {
         color: "background.default",
         backgroundColor: "text.primary",
         pointerEvents: "none",
-        transition: "transform 0.25s cubic-bezier(0.16, 1, 0.3, 1)",
-        animation: "page-in 0.15s ease",
+        transition: "transform var(--motion-label-move)",
+        animation: "page-in var(--motion-label-enter)",
         "@media (prefers-reduced-motion: reduce)": { transition: "none", animation: "none" },
       }}
     >

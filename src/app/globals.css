@@ -1,25 +1,10 @@
 @import "tailwindcss";
+@import "./tokens.css";
 
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-    --color-vermilion: var(--vermilion);
-    --color-ring: var(--ring);
-    --color-input: var(--input);
     --color-border: var(--border);
-    --color-destructive: var(--destructive);
-    --color-accent-foreground: var(--accent-foreground);
-    --color-accent: var(--accent);
-    --color-muted-foreground: var(--muted-foreground);
-    --color-muted: var(--muted);
-    --color-secondary-foreground: var(--secondary-foreground);
-    --color-secondary: var(--secondary);
-    --color-primary-foreground: var(--primary-foreground);
-    --color-primary: var(--primary);
-    --color-popover-foreground: var(--popover-foreground);
-    --color-popover: var(--popover);
-    --color-card-foreground: var(--card-foreground);
-    --color-card: var(--card);
     --color-foreground: var(--foreground);
     --color-background: var(--background);
     --radius-sm: calc(var(--radius) - 4px);
@@ -29,48 +14,7 @@
 }
 
 :root {
-    --vermilion: #d23c28;
     --radius: 0.625rem;
-    --background: #ffffff;
-    --foreground: #000000;
-    --card: #ffffff;
-    --card-foreground: #000000;
-    --popover: #ffffff;
-    --popover-foreground: #000000;
-    --primary: #000000;
-    --primary-foreground: #ffffff;
-    --secondary: #ebebeb;
-    --secondary-foreground: #000000;
-    --muted: #ebebeb;
-    --muted-foreground: #666666;
-    --accent: #ebebeb;
-    --accent-foreground: #000000;
-    --destructive: oklch(0.577 0.245 27.325);
-    --border: rgb(0 0 0 / 14%);
-    --input: rgb(0 0 0 / 18%);
-    --ring: #888888;
-}
-
-.dark {
-    --vermilion: #e5533c;
-    --background: #000000;
-    --foreground: #ffffff;
-    --card: #121212;
-    --card-foreground: #ffffff;
-    --popover: #121212;
-    --popover-foreground: #ffffff;
-    --primary: #ffffff;
-    --primary-foreground: #000000;
-    --secondary: #1e1e1e;
-    --secondary-foreground: #ffffff;
-    --muted: #1e1e1e;
-    --muted-foreground: #999999;
-    --accent: #1e1e1e;
-    --accent-foreground: #ffffff;
-    --destructive: oklch(0.704 0.191 22.216);
-    --border: rgb(255 255 255 / 12%);
-    --input: rgb(255 255 255 / 16%);
-    --ring: #666666;
 }
 
 @layer base {
@@ -94,13 +38,13 @@ html {
 /* 昼夜の切り替わりをゆっくり見せる */
 body {
     transition:
-        background-color 1.2s ease,
-        color 1.2s ease;
+        background-color var(--motion-color-mode),
+        color var(--motion-color-mode);
 }
 
 /* 最初に開いたときだけ、ページの中身がゆっくり現れる。終わったあとは何も残さない */
 .site-enter {
-    animation: site-enter 3s ease-out backwards;
+    animation: site-enter var(--motion-enter) backwards;
 }
 
 @keyframes site-enter {
@@ -110,11 +54,11 @@ body {
 }
 
 ::view-transition-old(.page) {
-    animation: page-out 0.2s ease both;
+    animation: page-out var(--motion-page-out) both;
 }
 
 ::view-transition-new(.page) {
-    animation: page-in 0.35s ease 0.15s both;
+    animation: page-in var(--motion-page-in) both;
 }
 
 @keyframes page-out {
@@ -141,7 +85,7 @@ body {
     object-fit: none;
     object-position: left top;
     mix-blend-mode: normal;
-    animation: title-roll-in 0.4s cubic-bezier(0.6, 0, 0.1, 1);
+    animation: title-roll-in var(--motion-title-change);
 }
 
 ::view-transition-old(.page-title-char) {
@@ -163,42 +107,42 @@ body {
 
 ::view-transition-old(.title-order-1),
 ::view-transition-new(.title-order-1) {
-    animation-duration: 440ms;
+    animation-duration: calc(var(--motion-title-change-duration) + 1 * var(--motion-title-change-step));
 }
 
 ::view-transition-old(.title-order-2),
 ::view-transition-new(.title-order-2) {
-    animation-duration: 480ms;
+    animation-duration: calc(var(--motion-title-change-duration) + 2 * var(--motion-title-change-step));
 }
 
 ::view-transition-old(.title-order-3),
 ::view-transition-new(.title-order-3) {
-    animation-duration: 520ms;
+    animation-duration: calc(var(--motion-title-change-duration) + 3 * var(--motion-title-change-step));
 }
 
 ::view-transition-old(.title-order-4),
 ::view-transition-new(.title-order-4) {
-    animation-duration: 560ms;
+    animation-duration: calc(var(--motion-title-change-duration) + 4 * var(--motion-title-change-step));
 }
 
 ::view-transition-old(.title-order-5),
 ::view-transition-new(.title-order-5) {
-    animation-duration: 600ms;
+    animation-duration: calc(var(--motion-title-change-duration) + 5 * var(--motion-title-change-step));
 }
 
 ::view-transition-old(.title-order-6),
 ::view-transition-new(.title-order-6) {
-    animation-duration: 640ms;
+    animation-duration: calc(var(--motion-title-change-duration) + 6 * var(--motion-title-change-step));
 }
 
 ::view-transition-old(.title-order-7),
 ::view-transition-new(.title-order-7) {
-    animation-duration: 680ms;
+    animation-duration: calc(var(--motion-title-change-duration) + 7 * var(--motion-title-change-step));
 }
 
 ::view-transition-old(.title-order-8),
 ::view-transition-new(.title-order-8) {
-    animation-duration: 720ms;
+    animation-duration: calc(var(--motion-title-change-duration) + 8 * var(--motion-title-change-step));
 }
 
 @media (prefers-reduced-motion: reduce) {

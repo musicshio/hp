@@ -1,10 +1,12 @@
-const EASE = "0.3s cubic-bezier(0.16, 1, 0.3, 1)";
+const PRESSED_SCALE = "0.97";
 
-export const sinks = (scale: number, ...alsoMoves: string[]) => ({
+export const sinks = (...alsoMoves: string[]) => ({
   "&& > *": {
-    transition: ["scale", ...alsoMoves].map((property) => `${property} ${EASE}`).join(", "),
+    transition: ["scale", ...alsoMoves]
+      .map((property) => `${property} var(--motion-state-change)`)
+      .join(", "),
   },
-  "&&&:active > *": { scale: String(scale), transitionDuration: "0s" },
+  "&&&:active > *": { scale: PRESSED_SCALE, transitionDuration: "0s" },
 });
 
 export const grows = (scale: number) => ({

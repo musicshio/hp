@@ -84,7 +84,7 @@ export default function Music() {
                         width: "calc(1.6em / 0.9)",
                         ...(isPlaying &&
                           loaded !== track && {
-                            animation: "page-in 0.5s ease-in-out infinite alternate",
+                            animation: "page-in var(--motion-loading) infinite alternate",
                           }),
                       }}
                     />

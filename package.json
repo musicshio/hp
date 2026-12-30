@@ -7,6 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
+    "tokens": "bun scripts/tokens.ts",
     "test:a11y": "playwright test",
     "prune-deps": "knip --include dependencies --fix && bun install"
   },
@@ -41,7 +42,8 @@
     "eslint-config-next": "^16.5.3",
     "knip": "^6.59.0",
     "prettier": "3.1.1",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "yaml": "^2.9.1"
   },
   "volta": {
     "node": "24.12.0"

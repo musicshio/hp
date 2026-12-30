@@ -13,6 +13,7 @@ import {
 import { usePathname } from "next/navigation";
 import gsap from "gsap";
 import { Box, NoSsr } from "@mui/material";
+import { slideChangeSeconds } from "@/lib/design-tokens";
 import Hero from "./hero";
 import Thoughts from "./thoughts/thoughts";
 import WebEngineer from "./web-engineer/web-engineer";
@@ -78,7 +79,7 @@ export default function VerticalSlides({ initialSlide, source }: VerticalSlidesP
       select(index);
       gsap.to(container, {
         scrollTop: top,
-        duration: reduced ? 0 : 0.7,
+        duration: reduced ? 0 : slideChangeSeconds,
         ease: "expo.out",
         overwrite: true,
       });
