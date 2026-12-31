@@ -1,4 +1,4 @@
-const PRESSED_SCALE = "0.97";
+export const PRESSED_SCALE = "0.97";
 
 export const sinks = (...alsoMoves: string[]) => ({
   "&& > *": {
