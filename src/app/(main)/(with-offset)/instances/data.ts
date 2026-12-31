@@ -10,12 +10,14 @@ export type Instance = {
 export const instances: Instance[] = [
   {
     id: "rakbil-tex",
-    title: "ラクビルTeX",
+    title: "ラクビル",
+    role: "CTO",
     url: "https://tex-lp.rakbil.com/",
   },
   {
     id: "grand",
     title: "GRAND",
+    role: "アートディレクター",
     url: "https://tokyo-grand.jp/",
   },
   {
