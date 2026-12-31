@@ -21,8 +21,10 @@ import type { OwnSource } from "./web-engineer/own-code";
 import Music from "./music-composer/music";
 import Designer from "./designer/designer";
 import SlideIndicator from "./slide-indicator";
-import { useSwipe } from "./use-swipe";
 import { useWheelStep } from "./use-wheel-step";
+
+const TOUCH = "(hover: none)";
+const SETTLE_MS = 120;
 
 const slides = [
   { id: "hero", name: "About", path: "/about", Content: Hero },
@@ -77,6 +79,7 @@ export default function VerticalSlides({ initialSlide, source }: VerticalSlidesP
       }
       const finish = () => {
         slidingRef.current = false;
+        container.style.scrollSnapType = "";
       };
       gsap.to(container, {
         scrollTop: top,
@@ -88,8 +91,30 @@ export default function VerticalSlides({ initialSlide, source }: VerticalSlidesP
       });
       // 直前の動きを上書きすると finish が呼ばれるので、そのあとで設定する
       slidingRef.current = true;
+      container.style.scrollSnapType = "none";
     },
     [select],
+  );
+
+  const goTo = useCallback(
+    (index: number) => {
+      const container = containerRef.current;
+      if (!container || !slides[index]) return;
+
+      if (window.matchMedia(TOUCH).matches) {
+        const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        gsap.killTweensOf(container);
+        container.scrollTo({
+          top: index * container.clientHeight,
+          behavior: reduced ? "auto" : "smooth",
+        });
+        return;
+      }
+
+      slideTo(index);
+      replacePath(slides[index].path);
+    },
+    [slideTo, replacePath],
   );
 
   const settlePath = useCallback(() => {
@@ -97,30 +122,8 @@ export default function VerticalSlides({ initialSlide, source }: VerticalSlidesP
     if (window.location.pathname !== path) replacePath(path);
   }, [replacePath]);
 
-  const goTo = useCallback(
-    (index: number) => {
-      if (!containerRef.current || !slides[index]) return;
-      slideTo(index);
-      settlePath();
-    },
-    [slideTo, settlePath],
-  );
-
   const step = useCallback((by: number) => goTo(currentRef.current + by), [goTo]);
   useWheelStep(containerRef, step);
-
-  const drag = useCallback((from: number, by: number) => {
-    const container = containerRef.current!;
-    gsap.killTweensOf(container);
-    const { clientHeight } = container;
-    const home = currentRef.current * clientHeight;
-    container.scrollTop = gsap.utils.clamp(home - clientHeight, home + clientHeight, from + by);
-  }, []);
-  const release = useCallback(
-    (by: number) => goTo(gsap.utils.clamp(0, slides.length - 1, currentRef.current + by)),
-    [goTo],
-  );
-  useSwipe(containerRef, drag, release);
 
   useBrowserLayoutEffect(() => {
     const container = containerRef.current!;
@@ -134,6 +137,31 @@ export default function VerticalSlides({ initialSlide, source }: VerticalSlidesP
     observer.observe(container);
     return () => observer.disconnect();
   }, []);
+
+  useEffect(() => {
+    const container = containerRef.current!;
+    let settle: ReturnType<typeof setTimeout>;
+
+    const onScroll = () => {
+      if (slidingRef.current || !window.matchMedia(TOUCH).matches) return;
+      const index = Math.round(container.scrollTop / container.clientHeight);
+      if (slides[index] && index !== currentRef.current) select(index);
+
+      clearTimeout(settle);
+      settle = setTimeout(settlePath, SETTLE_MS);
+    };
+    // めくっている途中で本文に触れたら、指のスクロールに譲る
+    const onTouchStart = (e: TouchEvent) => {
+      if (!(e.target as Element).closest("nav")) gsap.killTweensOf(container);
+    };
+    container.addEventListener("scroll", onScroll, { passive: true });
+    container.addEventListener("touchstart", onTouchStart, { passive: true });
+    return () => {
+      clearTimeout(settle);
+      container.removeEventListener("scroll", onScroll);
+      container.removeEventListener("touchstart", onTouchStart);
+    };
+  }, [select, settlePath]);
 
   useBrowserLayoutEffect(() => {
     const ownPaths = ownPathsRef.current;
@@ -177,6 +205,12 @@ export default function VerticalSlides({ initialSlide, source }: VerticalSlidesP
         height: "100dvh",
         overflow: "hidden",
         visibility: placed ? "visible" : "hidden",
+        [`@media ${TOUCH}`]: {
+          overflowY: "auto",
+          overscrollBehavior: "none",
+          scrollSnapType: "y mandatory",
+          scrollbarWidth: "none",
+        },
       }}
     >
       <SlideIndicator
@@ -189,7 +223,11 @@ export default function VerticalSlides({ initialSlide, source }: VerticalSlidesP
         onRelease={settlePath}
       />
       {contents.map((content, index) => (
-        <Box key={slides[index].id} inert={index !== current} sx={{ height: "100dvh" }}>
+        <Box
+          key={slides[index].id}
+          inert={index !== current}
+          sx={{ height: "100dvh", scrollSnapAlign: "start", scrollSnapStop: "always" }}
+        >
           {content}
         </Box>
       ))}

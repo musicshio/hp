@@ -48,10 +48,10 @@ for (const reducedMotion of ["reduce", "no-preference"] as const) {
         const touch = (type: "touchStart" | "touchMove", y: number) =>
           client.send("Input.dispatchTouchEvent", { type, touchPoints: [{ x: 150, y }] });
         await touch("touchStart", 600);
-        for (let y = 580; y >= 180; y -= 20) await touch("touchMove", y);
+        for (let y = 580; y >= 80; y -= 20) await touch("touchMove", y);
         const row = await markerRow(page);
-        expect(row).toBeGreaterThan(0.3);
-        expect(row).toBeLessThan(0.7);
+        expect(row).toBeGreaterThan(0.5);
+        expect(row).toBeLessThan(0.8);
         await client.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
         await expect(page).toHaveURL(/\/about\/thoughts$/);
         await expect.poll(() => markerRow(page)).toBeCloseTo(1, 1);
