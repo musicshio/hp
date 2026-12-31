@@ -12,7 +12,7 @@ export const instances: Instance[] = [
     id: "rakbil-tex",
     title: "ラクビル",
     role: "CTO",
-    url: "https://tex-lp.rakbil.com/",
+    url: "https://rakbil.com/",
   },
   {
     id: "grand",
