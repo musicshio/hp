@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
+import { pointerFollowSeconds, tiltResetSeconds, touchHoldSeconds } from "@/lib/design-tokens";
 
 const VERT = `
 attribute vec2 aPos;
@@ -16,6 +17,7 @@ uniform float uTime;
 uniform float uDark;
 uniform float uFigure;
 uniform float uEdgeFade;
+uniform vec2 uCenter;
 uniform vec3 uCutX;
 uniform vec3 uCutY;
 uniform vec3 uCutOrigin;
@@ -67,9 +69,8 @@ void main() {
   alpha += (hash(gl_FragCoord.xy) - 0.5) / 255.0;
 
   bool narrow = uRes.x < 900.0;
-  vec2 center = uRes * (narrow ? vec2(0.62, 0.5) : vec2(0.67, 0.5));
   float scale = narrow ? uRes.x * 0.19 : min(uRes.y * 0.23, uRes.x * 0.15);
-  vec2 local = (screen - center) / scale;
+  vec2 local = (screen - uCenter) / scale;
   vec3 body = abs(uCutOrigin + local.x * uCutX + local.y * uCutY);
   float outside = max(body.x, max(body.y, body.z)) - 1.0;
   float drift = 2.4 + 0.5 * sin(uTime * 0.05);
@@ -83,9 +84,33 @@ void main() {
 }
 `;
 
-function cutAt(time: number) {
-  const a = 0.6 + time * 0.043;
-  const b = 0.5 + time * 0.031;
+const TURN = { x: 0.18, y: 0.13 };
+const TAP_REACH = 40;
+const TILT_REACH = Math.sin((25 * Math.PI) / 180);
+
+const centerOf = (width: number, height: number) => ({
+  x: width * (width < 900 ? 0.62 : 0.67),
+  y: height * 0.5,
+});
+
+const clamp = (value: number) => Math.max(-1, Math.min(1, value));
+
+function gravityOf({ beta, gamma }: DeviceOrientationEvent) {
+  if (beta === null || gamma === null) return null;
+  const [b, g] = [beta, gamma].map((degrees) => (degrees * Math.PI) / 180);
+  const angle = (window.screen.orientation.angle * Math.PI) / 180;
+  const x = Math.cos(b) * Math.sin(g);
+  const y = -Math.sin(b);
+  return {
+    x: x * Math.cos(angle) - y * Math.sin(angle),
+    y: x * Math.sin(angle) + y * Math.cos(angle),
+    z: -Math.cos(b) * Math.cos(g),
+  };
+}
+
+function cutAt(time: number, turn: { x: number; y: number }) {
+  const a = 0.6 + time * 0.043 + turn.y * TURN.y;
+  const b = 0.5 + time * 0.031 + turn.x * TURN.x;
   const [sa, ca, sb, cb] = [Math.sin(a), Math.cos(a), Math.sin(b), Math.cos(b)];
   const normal = [sb, -sa * cb, ca * cb];
   const reach = normal.reduce((sum, n) => sum + Math.abs(n), 0);
@@ -148,6 +173,7 @@ export default function Fog() {
     const uDark = uniform("uDark");
     const uFigure = uniform("uFigure");
     const uEdgeFade = uniform("uEdgeFade");
+    const uCenter = uniform("uCenter");
     const uCutX = uniform("uCutX");
     const uCutY = uniform("uCutY");
     const uCutOrigin = uniform("uCutOrigin");
@@ -160,17 +186,28 @@ export default function Fog() {
     let dark = targetDark();
     let figure = figureRef.current;
     let time = 0;
+    const turn = { x: 0, y: 0 };
+    const pull = { x: 0, y: 0 };
+    const aimed = { x: 0, y: 0 };
+    const tilt = { x: 0, y: 0 };
+    let gravity: ReturnType<typeof gravityOf> = null;
+    let level: ReturnType<typeof gravityOf> = null;
+    let touch: { id: number; x: number; y: number; pressX: number; pressY: number } | null = null;
+    let pressedAt = 0;
+    let releaseTimer = 0;
     let last = performance.now();
     let raf = 0;
 
     const draw = () => {
       gl.uniform2f(uRes, window.innerWidth, window.innerHeight);
+      const center = centerOf(window.innerWidth, window.innerHeight);
+      gl.uniform2f(uCenter, center.x, center.y);
       gl.uniform1f(uDpr, canvas.width / window.innerWidth);
       gl.uniform1f(uTime, time);
       gl.uniform1f(uDark, dark);
       gl.uniform1f(uFigure, figure);
       gl.uniform1f(uEdgeFade, touchScreen.matches ? 1 : 0);
-      const cut = cutAt(time);
+      const cut = cutAt(time, turn);
       gl.uniform3fv(uCutX, cut.x);
       gl.uniform3fv(uCutY, cut.y);
       gl.uniform3fv(uCutOrigin, cut.origin);
@@ -183,6 +220,19 @@ export default function Fog() {
       time += dt;
       dark += (targetDark() - dark) * Math.min(1, dt * 3);
       figure += (figureRef.current - figure) * Math.min(1, dt * 5);
+      if (gravity && level) {
+        const settle = 1 - Math.exp(-dt / tiltResetSeconds);
+        level.x += (gravity.x - level.x) * settle;
+        level.y += (gravity.y - level.y) * settle;
+        level.z += (gravity.z - level.z) * settle;
+        tilt.x = (gravity.x - level.x) / TILT_REACH;
+        tilt.y = (level.y * gravity.z - level.z * gravity.y) / TILT_REACH;
+      }
+      const follow = 1 - Math.exp((-2 * dt) / pointerFollowSeconds);
+      pull.x += (clamp(aimed.x + tilt.x) - pull.x) * follow;
+      pull.y += (clamp(aimed.y + tilt.y) - pull.y) * follow;
+      turn.x += (pull.x - turn.x) * follow;
+      turn.y += (pull.y - turn.y) * follow;
       draw();
       raf = requestAnimationFrame(frame);
     };
@@ -207,6 +257,55 @@ export default function Fog() {
       draw();
     };
 
+    const aim = (x: number, y: number) => {
+      aimed.x = clamp(x);
+      aimed.y = clamp(y);
+    };
+    const onPointerDown = (e: PointerEvent) => {
+      if (e.pointerType !== "touch" || !e.isPrimary) return;
+      clearTimeout(releaseTimer);
+      pressedAt = performance.now();
+      const center = centerOf(window.innerWidth, window.innerHeight);
+      const [dx, dy] = [e.clientX - center.x, e.clientY - center.y];
+      const distance = Math.hypot(dx, dy, TAP_REACH);
+      touch = {
+        id: e.pointerId,
+        x: e.clientX,
+        y: e.clientY,
+        pressX: dx / distance,
+        pressY: dy / distance,
+      };
+      aim(touch.pressX, touch.pressY);
+    };
+    const onPointerMove = (e: PointerEvent) => {
+      const { innerWidth: width, innerHeight: height } = window;
+      if (e.pointerType !== "touch") {
+        aim((e.clientX / width) * 2 - 1, (e.clientY / height) * 2 - 1);
+      } else if (touch?.id === e.pointerId) {
+        const reach = Math.min(width, height) / 2;
+        aim(
+          touch.pressX + (e.clientX - touch.x) / reach,
+          touch.pressY + (e.clientY - touch.y) / reach,
+        );
+      }
+    };
+    const onPointerEnd = (e: PointerEvent) => {
+      if (touch?.id !== e.pointerId) return;
+      touch = null;
+      const held = performance.now() - pressedAt;
+      releaseTimer = window.setTimeout(
+        () => aim(0, 0),
+        Math.max(0, touchHoldSeconds * 1000 - held),
+      );
+    };
+    const onPointerLeave = (e: PointerEvent) => {
+      if (e.pointerType !== "touch") aim(0, 0);
+    };
+    const onTilt = (e: DeviceOrientationEvent) => {
+      gravity = gravityOf(e);
+      if (gravity) level ??= { ...gravity };
+    };
+
     const redraw = () => {
       if (reducedMotion.matches) start();
     };
@@ -218,13 +317,26 @@ export default function Fog() {
     modeObserver.observe(root, { attributes: true, attributeFilter: ["class"] });
     reducedMotion.addEventListener("change", start);
     window.addEventListener("resize", resize);
+    window.addEventListener("pointerdown", onPointerDown);
+    window.addEventListener("pointermove", onPointerMove);
+    window.addEventListener("pointerup", onPointerEnd);
+    window.addEventListener("pointercancel", onPointerEnd);
+    root.addEventListener("pointerleave", onPointerLeave);
+    window.addEventListener("deviceorientation", onTilt);
 
     return () => {
       cancelAnimationFrame(raf);
+      clearTimeout(releaseTimer);
       redrawRef.current = () => {};
       modeObserver.disconnect();
       reducedMotion.removeEventListener("change", start);
       window.removeEventListener("resize", resize);
+      window.removeEventListener("pointerdown", onPointerDown);
+      window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("pointerup", onPointerEnd);
+      window.removeEventListener("pointercancel", onPointerEnd);
+      root.removeEventListener("pointerleave", onPointerLeave);
+      window.removeEventListener("deviceorientation", onTilt);
       shaders.forEach((shader) => gl.deleteShader(shader));
       gl.deleteProgram(program);
       gl.deleteBuffer(buffer);

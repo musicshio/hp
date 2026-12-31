@@ -48,6 +48,25 @@ body {
     animation: site-enter var(--motion-enter) backwards;
 }
 
+.text-enter {
+    animation: text-enter var(--motion-text-enter) backwards;
+    animation-delay: calc(var(--order) * var(--motion-text-enter-step));
+}
+
+@keyframes text-enter {
+    from {
+        opacity: 0;
+        transform: translateY(-0.6em);
+    }
+    45% {
+        opacity: 1;
+        transform: translateY(0.18em);
+    }
+    75% {
+        transform: translateY(-0.05em);
+    }
+}
+
 @keyframes site-enter {
     from {
         opacity: 0;
@@ -147,7 +166,8 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .site-enter {
+    .site-enter,
+    .text-enter {
         animation: none;
     }
 
