@@ -1,6 +1,8 @@
 export type Instance = {
   id: string;
   title: string;
+  /** 全部をひとりで作っていない作品の、shio の担当 */
+  role?: string;
   year?: number;
   url: string;
 };
@@ -61,7 +63,8 @@ export const instances: Instance[] = [
   },
   {
     id: "kangaeru-okayama",
-    title: "NHK岡山『考える岡山』ロゴ・オープニング映像",
+    title: "NHK岡山『考える岡山』",
+    role: "ロゴ、オープニング映像（CG、音楽）",
     year: 2022,
     url: "https://www.nhk.or.jp/okayama/info/articles/310/002/01/",
   },
@@ -96,3 +99,5 @@ export const instances: Instance[] = [
     url: "https://note.com/music_shio/n/n24d621d10eb5",
   },
 ];
+
+export const roleOf = (id: string) => instances.find((instance) => instance.id === id)?.role;

@@ -1060,7 +1060,7 @@ export default function InstancesView({ instances }: InstancesViewProps) {
       </Box>
 
       <Box component="ul" sx={visuallyHidden}>
-        {instances.map(({ id, title, year, url }) => (
+        {instances.map(({ id, title, role, year, url }) => (
           <li key={id}>
             <a
               href={url}
@@ -1069,7 +1069,7 @@ export default function InstancesView({ instances }: InstancesViewProps) {
               onFocus={() => setHeldId(id)}
               onBlur={() => setHeldId(null)}
             >
-              {[title, year].filter(Boolean).join(" ")}
+              {[title, role, year].filter(Boolean).join(" ")}
             </a>
           </li>
         ))}
@@ -1090,7 +1090,7 @@ export default function InstancesView({ instances }: InstancesViewProps) {
       >
         {held && (
           <VerticalTitles
-            items={[{ title: held.title, year: held.year, href: held.url }]}
+            items={[{ title: held.title, role: held.role, year: held.year, href: held.url }]}
             tabIndex={-1}
           />
         )}

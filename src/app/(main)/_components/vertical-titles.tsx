@@ -2,7 +2,7 @@ import { Box } from "@mui/material";
 import VerticalTitle from "./vertical-title";
 
 export type VerticalTitlesProps = {
-  items: { title: string; year?: number; href: string }[];
+  items: { title: string; role?: string; year?: number; href: string }[];
   tabIndex?: number;
 };
 
@@ -25,11 +25,11 @@ export default function VerticalTitles({ items, tabIndex }: VerticalTitlesProps)
         columnGap: 3,
       }}
     >
-      {items.map(({ title, year, href }) => (
+      {items.map(({ title, role, year, href }) => (
         <li key={href}>
           <VerticalTitle
             title={title}
-            note={year}
+            note={[role, year].filter(Boolean).join(" ")}
             href={href}
             tabIndex={tabIndex}
             tapInset={items.length > 1 ? "-12px -2vw" : "-16px"}

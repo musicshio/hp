@@ -15,6 +15,7 @@ import Guides from "./guides";
 import { usePageGrid } from "./use-page-grid";
 import { useSpecimen } from "./use-specimen";
 import { BaselineMark, textColumns, u } from "@/app/(main)/_components/page-grid";
+import { roleOf } from "@/app/(main)/(with-offset)/instances/data";
 import TextLink from "@/app/(main)/_components/text-link";
 import LogoButton, { Logo } from "@/app/(main)/about/_components/logo-button";
 import Slide from "@/app/(main)/about/_components/slide";
@@ -28,7 +29,7 @@ const works = [
   },
   {
     name: "NHK『考える岡山』",
-    role: "ロゴ、オープニング映像（CG、音楽）",
+    role: roleOf("kangaeru-okayama"),
     year: 2022,
     href: "https://www.nhk.or.jp/okayama/info/articles/310/002/01/",
   },
