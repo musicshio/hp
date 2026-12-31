@@ -73,6 +73,7 @@ export const instances: Instance[] = [
   {
     id: "what-8k-sees",
     title: "8Kでなにがみえるかな",
+    role: "音楽",
     year: 2021,
     url: "https://x.com/tokanoya/status/1372883750204239872",
   },
