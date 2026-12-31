@@ -1,4 +1,4 @@
-import { devices, expect, test } from "@playwright/test";
+import { devices, expect, test, type Locator } from "@playwright/test";
 import { open } from "./a11y/site";
 
 test("現在のページのリンクは、押している間だけ反応して移動しない", async ({ page }) => {
@@ -45,27 +45,68 @@ test("離したあとの背景は、メインスレッドを使わない transla
   await context.close();
 });
 
-test("タッチ端末では、背景が途中の幅を見せずに消える", async ({ browser }) => {
-  const context = await browser.newContext({
-    ...devices["Pixel 7"],
-    reducedMotion: "no-preference",
-  });
-  const page = await context.newPage();
-  await open(page, "/about");
-  const link = page.getByRole("banner").getByRole("link", { name: "About", exact: true });
-  const widths = await link.evaluateHandle((element) => {
-    const seen: number[] = [];
+const recordFill = (link: Locator) =>
+  link.evaluateHandle((element) => {
+    const seen: { filled: number; path: string }[] = [];
     const look = () => {
       const { left, width } = element.getBoundingClientRect();
       const { right } = element.querySelector(".fill")!.getBoundingClientRect();
-      const filled = Math.round(((right - left) / width) * 100) / 100;
-      if (seen[seen.length - 1] !== filled) seen.push(filled);
+      seen.push({ filled: (right - left) / width, path: location.pathname });
       requestAnimationFrame(look);
     };
     look();
     return seen;
   });
+
+const touchScreen = { ...devices["Pixel 7"], reducedMotion: "no-preference" } as const;
+
+test("タッチ端末で離した直後にもう一度プレスが届いても、背景が戻らずに引く", async ({
+  browser,
+}) => {
+  const context = await browser.newContext(touchScreen);
+  const page = await context.newPage();
+  // 霧の描画が重いとコマが粗くなり、戻る動きを見落とす
+  await page.addInitScript(() => {
+    HTMLCanvasElement.prototype.getContext = () => null;
+  });
+  await open(page, "/about");
+  const link = page.getByRole("banner").getByRole("link", { name: "About", exact: true });
+  const { x, y, width, height } = (await link.boundingBox())!;
+  const record = await recordFill(link);
+  await page.mouse.move(x + width / 2, y + height / 2);
+  await page.mouse.down();
+  await page.mouse.up();
+  await page.waitForTimeout(50);
+  await page.mouse.down();
+  await page.mouse.up();
+  await page.waitForTimeout(1000);
+
+  const seen = (await record.jsonValue()).map(({ filled }) => filled);
+  const drawn = seen.slice(seen.findIndex((filled) => filled > 0.99));
+  expect(drawn[drawn.length - 1]).toBeCloseTo(0);
+  expect(drawn.some((filled) => filled > 0.01 && filled < 0.99)).toBe(true);
+  expect(drawn).toEqual([...drawn].sort((a, b) => b - a));
+  await context.close();
+});
+
+test("ページを移動するとき、次のページに切り替わるまで背景を引かない", async ({ browser }) => {
+  const context = await browser.newContext(touchScreen);
+  const page = await context.newPage();
+  await open(page, "/");
+  const link = page.getByRole("banner").getByRole("link", { name: "About", exact: true });
+  const record = await recordFill(link);
   await link.tap();
-  await expect.poll(() => widths.jsonValue()).toEqual([0, 1, 0]);
+  await expect(page).toHaveURL(/\/about$/);
+  await expect
+    .poll(async () => {
+      const seen = await record.jsonValue();
+      return seen[seen.length - 1].filled;
+    })
+    .toBeCloseTo(0);
+
+  const seen = await record.jsonValue();
+  const drawn = seen.slice(seen.findIndex(({ filled }) => filled > 0.99));
+  const before = drawn.filter(({ path }) => path === "/").map(({ filled }) => filled);
+  expect(Math.min(...before)).toBeGreaterThan(0.99);
   await context.close();
 });

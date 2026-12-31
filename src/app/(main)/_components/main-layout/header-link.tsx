@@ -1,4 +1,4 @@
-import type { MouseEvent } from "react";
+import { useState, type MouseEvent } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Box, Typography } from "@mui/material";
@@ -14,10 +14,13 @@ const label = {
 /**
  * 背景と反転した文字を1枚にして、translate だけで動かす。
  * width や color を動かすと、次のページの描画でメインスレッドが塞がったときに止まる。
- * タッチ端末では、iPhone の Safari で引く動きが途中からやり直されるので、少し残してから一度に消す。
+ * 引いている途中でページの切り替えが始まると、Safari では背景が戻って見えるので、移動が済むまで塗っておく。
  */
 export default function HeaderLink({ href, children }: { href: string; children: string }) {
-  const isCurrent = usePathname() === href;
+  const pathname = usePathname();
+  const isCurrent = pathname === href;
+  const [leaving, setLeaving] = useState<string | null>(null);
+  if (leaving !== null && leaving !== pathname) setLeaving(null);
 
   return (
     <Box
@@ -25,7 +28,11 @@ export default function HeaderLink({ href, children }: { href: string; children:
       href={href}
       aria-current={isCurrent ? "page" : undefined}
       onClick={isCurrent ? (e: MouseEvent) => e.preventDefault() : undefined}
-      onNavigate={finishPageTransition}
+      data-leaving={leaving === pathname || undefined}
+      onNavigate={() => {
+        finishPageTransition();
+        setLeaving(pathname);
+      }}
       sx={{
         position: "relative",
         display: "inline-flex",
@@ -61,7 +68,8 @@ export default function HeaderLink({ href, children }: { href: string; children:
             translate: "0%",
           },
         },
-        "&&&&:focus-visible > .fill, &&:focus-visible > .fill > span": { translate: "0%" },
+        "&&&&:is(:focus-visible, [data-leaving]) > .fill, &&:is(:focus-visible, [data-leaving]) > .fill > span":
+          { translate: "0%" },
         "&&&&:active > .fill, &&:active > .fill > span": {
           translate: "0%",
           transitionDuration: "0s",
@@ -69,7 +77,7 @@ export default function HeaderLink({ href, children }: { href: string; children:
         "&&:active > .fill > span": { scale: PRESSED_SCALE },
         "@media (hover: none) and (prefers-reduced-motion: no-preference)": {
           "&&&&:not(:active, :focus-visible) > .fill, &&:not(:active, :focus-visible) > .fill > span":
-            { transition: "all 0s var(--motion-background-fill-duration)" },
+            { transitionDelay: "var(--motion-touch-release)" },
         },
       }}
     >

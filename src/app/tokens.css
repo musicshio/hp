@@ -45,6 +45,7 @@
   --motion-slide-drag: 150ms;
   --motion-pointer-follow: 500ms;
   --motion-touch-hold: 400ms;
+  --motion-touch-release: 150ms;
   --motion-tilt-reset: 4000ms;
   --motion-loading: 500ms ease-in-out;
   --motion-loading-duration: 500ms;
