@@ -7,6 +7,10 @@ const { light, dark } = tokens.color;
 export const slideDragSeconds = tokens.motion["slide-drag"].$value.value / 1000;
 export const slideChangeSeconds = tokens.motion["slide-change"].$value.value / 1000;
 export const viewTurnSeconds = tokens.motion["view-turn"].$value.value / 1000;
+export const sectionChangeSeconds = tokens.motion["section-change"].$value.value / 1000;
+export const touchHoldSeconds = tokens.motion["touch-hold"].$value.value / 1000;
+export const tiltResetSeconds = tokens.motion["tilt-reset"].$value.value / 1000;
+export const pointerFollowSeconds = tokens.motion["pointer-follow"].$value.value / 1000;
 
 export type Mode = "light" | "dark";
 export type ColorName = keyof typeof light & keyof typeof dark;

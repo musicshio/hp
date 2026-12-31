@@ -1,3 +1,4 @@
+import { usePathname } from "next/navigation";
 import { Box } from "@mui/material";
 import { antique } from "@/lib/fonts";
 import { SHORT_SCREEN } from "@/lib/short-screen";
@@ -26,6 +27,8 @@ const likes = [
 ];
 
 export default function Hero() {
+  const isCurrent = usePathname() === "/about";
+
   return (
     <Box
       sx={{
@@ -45,7 +48,7 @@ export default function Hero() {
       }}
     >
       <AboutTitle />
-      <VerticalCopy right={{ xs: "20vw", sm: "max(24vw, 330px)" }}>
+      <VerticalCopy current={isCurrent} right={{ xs: "20vw", sm: "max(24vw, 330px)" }}>
         アカデミアと社会の隙間に落っこちた曖昧なアーティストです。
       </VerticalCopy>
       <Box

@@ -48,6 +48,25 @@ body {
     animation: site-enter var(--motion-enter) backwards;
 }
 
+.text-enter {
+    animation: text-enter var(--motion-text-enter) backwards;
+    animation-delay: calc(var(--order) * var(--motion-text-enter-step));
+}
+
+@keyframes text-enter {
+    from {
+        opacity: 0;
+        transform: translateY(-0.6em);
+    }
+    45% {
+        opacity: 1;
+        transform: translateY(0.09em);
+    }
+    75% {
+        transform: translateY(-0.025em);
+    }
+}
+
 @keyframes site-enter {
     from {
         opacity: 0;
@@ -71,6 +90,32 @@ body {
 @keyframes page-in {
     from {
         opacity: 0;
+    }
+}
+
+.page-copy[data-entering] {
+    animation: copy-in var(--motion-copy-change) backwards;
+}
+
+::view-transition-old(.page-copy) {
+    animation: copy-out var(--motion-copy-change) both;
+}
+
+@keyframes copy-in {
+    from {
+        clip-path: inset(0 -1em 100%);
+    }
+    to {
+        clip-path: inset(0 -1em);
+    }
+}
+
+@keyframes copy-out {
+    from {
+        clip-path: inset(0);
+    }
+    to {
+        clip-path: inset(100% 0 0);
     }
 }
 
@@ -150,6 +195,8 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
     .site-enter,
+    .text-enter,
+    .page-copy,
     .page-title * {
         animation: none !important;
     }
