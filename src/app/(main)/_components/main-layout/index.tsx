@@ -5,12 +5,17 @@ import { AppBar, Box, Stack, Toolbar } from "@mui/material";
 import HeaderLogo from "@/app/(main)/_components/header-logo";
 import ModeToggle from "@/app/(main)/_components/mode-toggle";
 import { BaselineMark } from "@/app/(main)/_components/page-grid";
+import { inverts } from "@/lib/inverts";
 import HeaderLink from "./header-link";
 
 export default function MainLayout({ children }: { children: ReactNode }) {
   return (
     <>
-      <AppBar position="fixed" color="transparent" sx={{ boxShadow: "none", overflowX: "clip" }}>
+      <AppBar
+        position="fixed"
+        color="transparent"
+        sx={{ ...inverts, boxShadow: "none", overflowX: "clip" }}
+      >
         <Toolbar sx={{ justifyContent: "space-between" }}>
           <Box>
             <HeaderLogo />
