@@ -35,7 +35,7 @@ export const instances: Instance[] = [
   {
     id: "udume-no-hanashi",
     title: "ウヅメノハナシ / 雨乃ウヅメ",
-    role: "作曲、編曲",
+    role: "作曲、コーラス、MIX",
     year: 2026,
     url: "https://youtu.be/3up-LuQeFKw",
   },
