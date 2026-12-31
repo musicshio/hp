@@ -142,6 +142,11 @@ const halfCone: Triplet[] = [
   ),
 ];
 
+const dropTip: Triplet[] = [
+  [0, 0.21, 0],
+  ...around(32, Math.PI * 2, (t) => [0.106 * Math.cos(t), -0.044, 0.106 * Math.sin(t)]),
+];
+
 const onSphere = (radius: number, points: Triplet[]) =>
   points.map((p): Triplet => {
     const scale = radius / Math.hypot(...p);
@@ -228,6 +233,18 @@ const shapes: Record<string, Shape> = {
         <sphereGeometry args={[0.08, 48, 32]} />
         <Ink round />
       </mesh>
+    ),
+  },
+  "udume-no-hanashi": {
+    size: [0.24, 0.42, 0.24],
+    body: (
+      <>
+        <mesh castShadow receiveShadow position={[0, -0.09, 0]}>
+          <sphereGeometry args={[0.12, 48, 32]} />
+          <Ink round />
+        </mesh>
+        <Hull points={dropTip} />
+      </>
     ),
   },
   "hai-yorokonde": {
@@ -1057,7 +1074,7 @@ export default function InstancesView({ instances }: InstancesViewProps) {
       </Box>
 
       <Box component="ul" sx={visuallyHidden}>
-        {instances.map(({ id, title, year, url }) => (
+        {instances.map(({ id, title, role, year, url }) => (
           <li key={id}>
             <a
               href={url}
@@ -1066,7 +1083,7 @@ export default function InstancesView({ instances }: InstancesViewProps) {
               onFocus={() => setHeldId(id)}
               onBlur={() => setHeldId(null)}
             >
-              {[title, year].filter(Boolean).join(" ")}
+              {[title, role, year].filter(Boolean).join(" ")}
             </a>
           </li>
         ))}
@@ -1087,7 +1104,7 @@ export default function InstancesView({ instances }: InstancesViewProps) {
       >
         {held && (
           <VerticalTitles
-            items={[{ title: held.title, year: held.year, href: held.url }]}
+            items={[{ title: held.title, role: held.role, year: held.year, href: held.url }]}
             tabIndex={-1}
           />
         )}

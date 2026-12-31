@@ -1,6 +1,8 @@
 export type Instance = {
   id: string;
   title: string;
+  /** 全部をひとりで作っていない作品の、shio の担当 */
+  role?: string;
   year?: number;
   url: string;
 };
@@ -8,12 +10,14 @@ export type Instance = {
 export const instances: Instance[] = [
   {
     id: "rakbil-tex",
-    title: "ラクビルTeX",
-    url: "https://tex-lp.rakbil.com/",
+    title: "ラクビル",
+    role: "CTO",
+    url: "https://rakbil.com/",
   },
   {
     id: "grand",
     title: "GRAND",
+    role: "アートディレクター",
     url: "https://tokyo-grand.jp/",
   },
   {
@@ -27,6 +31,13 @@ export const instances: Instance[] = [
     title: "心にちっちゃいギャルを飼え",
     year: 2026,
     url: "https://tinyhypegirl.com",
+  },
+  {
+    id: "udume-no-hanashi",
+    title: "ウヅメノハナシ / 雨乃ウヅメ",
+    role: "作曲、コーラス、MIX",
+    year: 2026,
+    url: "https://youtu.be/3up-LuQeFKw",
   },
   {
     id: "hai-yorokonde",
@@ -61,13 +72,15 @@ export const instances: Instance[] = [
   },
   {
     id: "kangaeru-okayama",
-    title: "NHK岡山『考える岡山』ロゴ・オープニング映像",
+    title: "NHK岡山『考える岡山』",
+    role: "ロゴ、オープニング映像（CG、音楽）",
     year: 2022,
     url: "https://www.nhk.or.jp/okayama/info/articles/310/002/01/",
   },
   {
     id: "what-8k-sees",
     title: "8Kでなにがみえるかな",
+    role: "音楽",
     year: 2021,
     url: "https://x.com/tokanoya/status/1372883750204239872",
   },
@@ -96,3 +109,5 @@ export const instances: Instance[] = [
     url: "https://note.com/music_shio/n/n24d621d10eb5",
   },
 ];
+
+export const roleOf = (id: string) => instances.find((instance) => instance.id === id)?.role;
