@@ -43,6 +43,34 @@ body {
         color var(--motion-color-mode);
 }
 
+/* 重ねたところの白黒を反転させる */
+.mode-veil {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100lvh;
+    z-index: 9999;
+    pointer-events: none;
+    background: #fff;
+    mix-blend-mode: difference;
+}
+
+/* 反転した画面と入れ替わる瞬間に、色の変化が遅れて見えないようにする */
+[data-mode-settling] * {
+    transition: none !important;
+}
+
+/* 丸に影が重なって、月の形になる */
+.moon-shade {
+    transform: translateX(-10px);
+    transition: transform var(--motion-icon-change);
+}
+
+:is(.dark:not([data-mode-change="light"]), [data-mode-change="dark"]) .moon-shade {
+    transform: none;
+}
+
 /* 最初に開いたときだけ、ページの中身がゆっくり現れる。終わったあとは何も残さない */
 .site-enter {
     animation: site-enter var(--motion-enter) backwards;
@@ -215,6 +243,7 @@ body {
         animation: none !important;
     }
 
+    body,
     :is(a, button),
     :is(a, button)::before,
     :is(a, button) * {

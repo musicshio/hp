@@ -60,6 +60,9 @@ motion:
   color-mode:
     duration: 1200ms
     timingFunction: ease
+  mode-change:
+    duration: 900ms
+    timingFunction: cubic-bezier(0.4, 0.1, 0.4, 1)
   page-out:
     duration: 200ms
     timingFunction: ease
@@ -189,7 +192,7 @@ music_shio の個人サイト。配色はモノクロで、縦書きの文章を
 | 傍線         | `vertical-title`             | 2px。文字の右に 0.15em の余白を取り、その右端に引く。ホバー中、フォーカス中、再生中に表示する |
 | アウトライン | フォーカス中のリンクとボタン | 2px。要素から 4px 離す。色は文字と同じ                                                        |
 
-アイコンは Material Icons の塗りつぶしを使い、色は文字と同じにする。
+アイコンは Material Icons の塗りつぶしを使い、色は文字と同じにする。`mode-toggle` は形を動かすため、Material Icons と同じ形を円2つで描く。
 
 ## Motion & Micro-interaction
 
@@ -205,7 +208,9 @@ music_shio の個人サイト。配色はモノクロで、縦書きの文章を
 | ページ移動時の見出し     | 1文字ずつ縦にスライドして入れ替わる。1文字ごとに `title-change-step`（40ms）ずつ長くなる                                                                                      | `title-change`（400ms cubic-bezier(0.6, 0, 0.1, 1)）          |
 | ページ移動時の縦書きの文 | トップページと About の文が、読む向きに沿って上から順に消え、次の文が上から順に現れる                                                                                         | `copy-change`（700ms cubic-bezier(0.6, 0, 0.1, 1)）           |
 | ページ移動時の断面       | トップページを離れると、切る位置が立方体の外まで動き、断面が小さくなって消える。戻ると逆に大きくなって現れる                                                                  | `section-change`（700ms）                                     |
-| ライト／ダークの切り替え | 背景色と文字色が変わり、アイコンがフェードインで入れ替わる                                                                                                                    | `color-mode`（1200ms ease）、`icon-change`（400ms ease）      |
+| ライト／ダークの切り替え | 縦書きを読む向きに、右の列から順に、上から下へ白黒が反転する。途中でもう一度押すと、そこから逆に戻る                                                                          | `mode-change`（900ms cubic-bezier(0.4, 0.1, 0.4, 1)）         |
+| 6時と18時の自動切り替え  | 背景色と文字色だけがゆっくり変わる                                                                                                                                            | `color-mode`（1200ms ease）                                   |
+| ライト／ダークのアイコン | 丸に影が重なって月の形になる。戻すと影が外れて丸になる                                                                                                                        | `icon-change`（400ms ease）                                   |
 | スライドの移動           | 縦にスクロールする。イージングは GSAP の `power3.out`。タッチ端末では、ドットの列をドラッグしているとき以外は標準のスクロールを使う                                           | `slide-change`（500ms）                                       |
 | Instances の視点         | 何もしなくても、ゆっくり回り続ける。操作している間は止まり、離すと少しずつ元の速さに戻る                                                                                      | `view-turn`（240000ms）                                       |
 

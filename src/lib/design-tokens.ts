@@ -12,6 +12,12 @@ export const touchHoldSeconds = tokens.motion["touch-hold"].$value.value / 1000;
 export const tiltResetSeconds = tokens.motion["tilt-reset"].$value.value / 1000;
 export const pointerFollowSeconds = tokens.motion["pointer-follow"].$value.value / 1000;
 
+const { duration, timingFunction } = tokens.motion["mode-change"].$value;
+export const modeChange = {
+  duration: duration.value,
+  easing: `cubic-bezier(${timingFunction.join(", ")})`,
+};
+
 export type Mode = "light" | "dark";
 export type ColorName = keyof typeof light & keyof typeof dark;
 

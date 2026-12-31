@@ -1,24 +1,26 @@
 "use client";
 
-import { IconButton } from "@mui/material";
+import { useId } from "react";
+import { flushSync } from "react-dom";
+import { IconButton, SvgIcon } from "@mui/material";
 import { useColorScheme } from "@mui/material/styles";
-import { Brightness1, Brightness2 } from "@mui/icons-material";
 import { writeOverride } from "@/lib/day-night";
 import { grows, sinks } from "@/lib/feedback";
+import { changeMode, headingMode } from "@/lib/mode-change";
 
 const ICON_SIZE = { xs: 24, sm: 20 };
 const BUTTON_SIZE = { xs: 44, sm: 30 };
 const BUTTON_INSET = { xs: "-12px", sm: "-6.7px" };
-const MOON_SHIFT = "translateX(8.5%)";
 
 export default function ModeToggle() {
   const { mode, setMode, systemMode } = useColorScheme();
+  const maskId = useId();
 
   const toggle = () => {
-    const current = mode === "system" ? systemMode : mode;
+    const current = headingMode() ?? (mode === "system" ? systemMode : mode);
     const next = current === "dark" ? "light" : "dark";
     writeOverride(next, new Date());
-    setMode(next);
+    changeMode(next, (settled) => flushSync(() => setMode(settled)));
   };
 
   return (
@@ -33,19 +35,20 @@ export default function ModeToggle() {
         p: 0,
         mr: BUTTON_INSET,
         "&:hover": { backgroundColor: "transparent" },
-        "& > svg": { animation: "page-in var(--motion-icon-change)" },
         ...grows(1.15),
         ...sinks(),
       }}
     >
-      {mode === "dark" ? (
-        <Brightness2
-          data-specimen="Brightness2"
-          sx={{ fontSize: ICON_SIZE, transform: MOON_SHIFT }}
-        />
-      ) : (
-        <Brightness1 data-specimen="Brightness1" sx={{ fontSize: ICON_SIZE }} />
-      )}
+      <SvgIcon
+        data-specimen={mode === "dark" ? "Brightness2" : "Brightness1"}
+        sx={{ fontSize: ICON_SIZE }}
+      >
+        <mask id={maskId}>
+          <rect width="24" height="24" fill="#fff" />
+          <circle className="moon-shade" cx="2" cy="12" r="10" fill="#000" />
+        </mask>
+        <circle cx="12" cy="12" r="10" mask={`url(#${maskId})`} />
+      </SvgIcon>
     </IconButton>
   );
 }

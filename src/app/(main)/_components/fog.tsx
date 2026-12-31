@@ -8,6 +8,7 @@ import {
   tiltResetSeconds,
   touchHoldSeconds,
 } from "@/lib/design-tokens";
+import { modeChanging } from "@/lib/mode-change";
 
 const VERT = `
 attribute vec2 aPos;
@@ -20,6 +21,7 @@ uniform vec2 uRes;
 uniform float uDpr;
 uniform float uTime;
 uniform float uDark;
+uniform float uStrength;
 uniform float uEdgeFade;
 uniform vec2 uCenter;
 uniform vec3 uCutX;
@@ -69,7 +71,7 @@ void main() {
   float fromEdge = min(screen.y, uRes.y - screen.y) / uRes.y;
   fog *= mix(1.0, smoothstep(0.0, 0.1, fromEdge), uEdgeFade);
 
-  float alpha = fog * mix(0.07, 0.09, uDark);
+  float alpha = fog * mix(0.07, 0.09, uStrength);
   alpha += (hash(gl_FragCoord.xy) - 0.5) / 255.0;
 
   bool narrow = uRes.x < 900.0;
@@ -182,6 +184,7 @@ export default function Fog() {
     const uDpr = uniform("uDpr");
     const uTime = uniform("uTime");
     const uDark = uniform("uDark");
+    const uStrength = uniform("uStrength");
     const uEdgeFade = uniform("uEdgeFade");
     const uCenter = uniform("uCenter");
     const uCutX = uniform("uCutX");
@@ -194,6 +197,7 @@ export default function Fog() {
     const targetDark = () => (root.classList.contains("dark") ? 1 : 0);
 
     let dark = targetDark();
+    let strength = dark;
     let figure = figureRef.current;
     let exit = sideOf(0);
     let time = 0;
@@ -216,6 +220,7 @@ export default function Fog() {
       gl.uniform1f(uDpr, canvas.width / window.innerWidth);
       gl.uniform1f(uTime, time);
       gl.uniform1f(uDark, dark);
+      gl.uniform1f(uStrength, strength);
       gl.uniform1f(uEdgeFade, touchScreen.matches ? 1 : 0);
       const cut = cutAt(time, turn, figure, exit);
       gl.uniform3fv(uCutX, cut.x);
@@ -229,6 +234,8 @@ export default function Fog() {
       last = now;
       time += dt;
       dark += (targetDark() - dark) * Math.min(1, dt * 3);
+      strength += (targetDark() - strength) * Math.min(1, dt * 3);
+      if (modeChanging()) dark = targetDark();
       if (figure === 0 || figure === 1) exit = sideOf(time);
       const change = dt / sectionChangeSeconds;
       figure += Math.max(-change, Math.min(change, figureRef.current - figure));
@@ -254,6 +261,7 @@ export default function Fog() {
       last = performance.now();
       if (reducedMotion.matches) {
         dark = targetDark();
+        strength = dark;
         figure = figureRef.current;
         draw();
       } else {
