@@ -93,6 +93,32 @@ body {
     }
 }
 
+.page-copy[data-entering] {
+    animation: copy-in var(--motion-copy-change) backwards;
+}
+
+::view-transition-old(.page-copy) {
+    animation: copy-out var(--motion-copy-change) both;
+}
+
+@keyframes copy-in {
+    from {
+        clip-path: inset(0 -1em 100%);
+    }
+    to {
+        clip-path: inset(0 -1em);
+    }
+}
+
+@keyframes copy-out {
+    from {
+        clip-path: inset(0);
+    }
+    to {
+        clip-path: inset(100% 0 0);
+    }
+}
+
 ::view-transition-group(.page-title-char) {
     overflow-x: visible;
     overflow-y: clip;
@@ -169,6 +195,7 @@ body {
 @media (prefers-reduced-motion: reduce) {
     .site-enter,
     .text-enter,
+    .page-copy,
     .page-title * {
         animation: none !important;
     }

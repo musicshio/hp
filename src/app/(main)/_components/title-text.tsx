@@ -1,7 +1,7 @@
 "use client";
 
-import { useLayoutEffect, useRef, type CSSProperties } from "react";
-import { useAfterPageTransition } from "@/lib/page-transition";
+import { useRef, type CSSProperties } from "react";
+import { useAfterPageTransition, useEntering } from "@/lib/page-transition";
 
 const leftBearings: [letters: string, em: number][] = [
   ["BDEFHIKLNPR", 0.078],
@@ -24,14 +24,6 @@ type TitleTextProps = {
 
 type TransitionStyle = CSSProperties & { viewTransitionClass?: string };
 
-const duringPageTransition = () => {
-  try {
-    return document.documentElement.matches(":active-view-transition");
-  } catch {
-    return false;
-  }
-};
-
 /**
  * 出ていくときは文字ごとに、入ってくるときは単語ごとに View Transition に渡す。
  * 入ってくる文字を1つずつ渡すと、Safari で動きが終わった瞬間に文字が 1px ずれる。
@@ -41,14 +33,7 @@ export default function TitleText({ text, current = true }: TitleTextProps) {
   const settled = useAfterPageTransition();
   const name = `title-${text.replace(/\W/g, "-")}`;
 
-  useLayoutEffect(() => {
-    const element = word.current;
-    if (!element || !duringPageTransition()) return;
-    element.dataset.entering = "";
-    Promise.allSettled(
-      element.getAnimations({ subtree: true }).map(({ finished }) => finished),
-    ).then(() => delete element.dataset.entering);
-  }, []);
+  useEntering(word);
 
   const wordStyle: TransitionStyle = {
     display: "inline-block",

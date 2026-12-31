@@ -1,8 +1,13 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
-import { pointerFollowSeconds, tiltResetSeconds, touchHoldSeconds } from "@/lib/design-tokens";
+import {
+  pointerFollowSeconds,
+  sectionChangeSeconds,
+  tiltResetSeconds,
+  touchHoldSeconds,
+} from "@/lib/design-tokens";
 
 const VERT = `
 attribute vec2 aPos;
@@ -15,7 +20,6 @@ uniform vec2 uRes;
 uniform float uDpr;
 uniform float uTime;
 uniform float uDark;
-uniform float uFigure;
 uniform float uEdgeFade;
 uniform vec2 uCenter;
 uniform vec3 uCutX;
@@ -78,7 +82,7 @@ void main() {
   float veil = smoothstep(-0.5, 0.95, depth + 2.2 * (fbm(p * 2.0 + q + vec2(8.3, 2.1)) - 0.47));
   float edge = 1.2 / scale;
   float ink = 1.0 - smoothstep(-mix(edge, 0.5, veil), edge, outside);
-  ink *= (1.0 - veil) * uFigure;
+  ink *= 1.0 - veil;
   alpha = mix(max(alpha, 0.0), 1.0, ink);
   gl_FragColor = vec4(vec3(uDark) * alpha, alpha);
 }
@@ -108,13 +112,20 @@ function gravityOf({ beta, gamma }: DeviceOrientationEvent) {
   };
 }
 
-function cutAt(time: number, turn: { x: number; y: number }) {
+const OUTSIDE = 1.05;
+
+const swayAt = (time: number) => 0.6 * Math.sin(0.9 + time * 0.057);
+const sideOf = (time: number) => (swayAt(time) < 0 ? -OUTSIDE : OUTSIDE);
+const smooth = (value: number) => value * value * (3 - 2 * value);
+
+function cutAt(time: number, turn: { x: number; y: number }, figure: number, exit: number) {
   const a = 0.6 + time * 0.043 + turn.y * TURN.y;
   const b = 0.5 + time * 0.031 + turn.x * TURN.x;
   const [sa, ca, sb, cb] = [Math.sin(a), Math.cos(a), Math.sin(b), Math.cos(b)];
   const normal = [sb, -sa * cb, ca * cb];
   const reach = normal.reduce((sum, n) => sum + Math.abs(n), 0);
-  const depth = 0.6 * reach * Math.sin(0.9 + time * 0.057);
+  const sway = swayAt(time);
+  const depth = reach * (exit + (sway - exit) * smooth(figure));
   return {
     x: [cb, sa * sb, -ca * sb],
     y: [0, ca, sa],
@@ -128,7 +139,7 @@ export default function Fog() {
   const figureRef = useRef(isTop ? 1 : 0);
   const redrawRef = useRef(() => {});
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     figureRef.current = isTop ? 1 : 0;
     redrawRef.current();
   }, [isTop]);
@@ -171,7 +182,6 @@ export default function Fog() {
     const uDpr = uniform("uDpr");
     const uTime = uniform("uTime");
     const uDark = uniform("uDark");
-    const uFigure = uniform("uFigure");
     const uEdgeFade = uniform("uEdgeFade");
     const uCenter = uniform("uCenter");
     const uCutX = uniform("uCutX");
@@ -185,6 +195,7 @@ export default function Fog() {
 
     let dark = targetDark();
     let figure = figureRef.current;
+    let exit = sideOf(0);
     let time = 0;
     const turn = { x: 0, y: 0 };
     const pull = { x: 0, y: 0 };
@@ -205,9 +216,8 @@ export default function Fog() {
       gl.uniform1f(uDpr, canvas.width / window.innerWidth);
       gl.uniform1f(uTime, time);
       gl.uniform1f(uDark, dark);
-      gl.uniform1f(uFigure, figure);
       gl.uniform1f(uEdgeFade, touchScreen.matches ? 1 : 0);
-      const cut = cutAt(time, turn);
+      const cut = cutAt(time, turn, figure, exit);
       gl.uniform3fv(uCutX, cut.x);
       gl.uniform3fv(uCutY, cut.y);
       gl.uniform3fv(uCutOrigin, cut.origin);
@@ -219,7 +229,9 @@ export default function Fog() {
       last = now;
       time += dt;
       dark += (targetDark() - dark) * Math.min(1, dt * 3);
-      figure += (figureRef.current - figure) * Math.min(1, dt * 5);
+      if (figure === 0 || figure === 1) exit = sideOf(time);
+      const change = dt / sectionChangeSeconds;
+      figure += Math.max(-change, Math.min(change, figureRef.current - figure));
       if (gravity && level) {
         const settle = 1 - Math.exp(-dt / tiltResetSeconds);
         level.x += (gravity.x - level.x) * settle;

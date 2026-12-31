@@ -27,6 +27,9 @@
   --motion-title-change: 400ms cubic-bezier(0.6, 0, 0.1, 1);
   --motion-title-change-duration: 400ms;
   --motion-title-change-step: 40ms;
+  --motion-copy-change: 700ms cubic-bezier(0.6, 0, 0.1, 1);
+  --motion-copy-change-duration: 700ms;
+  --motion-section-change: 700ms;
   --motion-state-change: 300ms cubic-bezier(0.16, 1, 0.3, 1);
   --motion-state-change-duration: 300ms;
   --motion-background-fill: 300ms ease;
