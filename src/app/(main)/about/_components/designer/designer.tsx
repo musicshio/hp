@@ -107,7 +107,8 @@ export default function Designer() {
             onPointerLeave={(e) => e.pointerType === "mouse" && setPointed(null)}
             sx={{
               display: "grid",
-              gridTemplateColumns: textColumns,
+              gridTemplateColumns: `repeat(6, ${u(8)})`,
+              pl: { xs: u(2), sm: 0 },
               alignItems: "baseline",
               "--cell": u(4),
               "& button": { fontSize: u(4), lineHeight: 0 },
