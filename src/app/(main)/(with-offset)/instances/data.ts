@@ -33,6 +33,13 @@ export const instances: Instance[] = [
     url: "https://tinyhypegirl.com",
   },
   {
+    id: "udume-no-hanashi",
+    title: "ウヅメノハナシ / 雨乃ウヅメ",
+    role: "作曲、編曲",
+    year: 2026,
+    url: "https://youtu.be/3up-LuQeFKw",
+  },
+  {
     id: "hai-yorokonde",
     title: "【A cappella REMIX】はいよろこんで / こっちのけんと with shio",
     year: 2024,
