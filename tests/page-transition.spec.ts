@@ -3,10 +3,12 @@ import { open } from "./a11y/site";
 
 test.use({ contextOptions: { reducedMotion: "no-preference" } });
 
-test("ページの切り替え中にヘッダーの別のリンクを押しても移動できる", async ({ page }) => {
+test("ページの切り替え中にヘッダーの別のリンクを押すと、終わりを待たずに移動する", async ({
+  page,
+}) => {
   await open(page, "/");
   await page.addStyleTag({
-    content: "::view-transition-old(*) { animation-duration: 3s !important; }",
+    content: "::view-transition-old(*) { animation-duration: 60s !important; }",
   });
   const header = page.getByRole("banner");
   const next = (await header.getByRole("link", { name: "Instances", exact: true }).boundingBox())!;

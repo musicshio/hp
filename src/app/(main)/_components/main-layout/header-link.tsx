@@ -3,6 +3,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Box, Typography } from "@mui/material";
 import { sinks } from "@/lib/feedback";
+import { finishPageTransition } from "@/lib/page-transition";
 
 export default function HeaderLink({ href, children }: { href: string; children: string }) {
   const isCurrent = usePathname() === href;
@@ -13,6 +14,7 @@ export default function HeaderLink({ href, children }: { href: string; children:
       href={href}
       aria-current={isCurrent ? "page" : undefined}
       onClick={isCurrent ? (e: MouseEvent) => e.preventDefault() : undefined}
+      onNavigate={finishPageTransition}
       sx={{
         position: "relative",
         display: "inline-flex",
