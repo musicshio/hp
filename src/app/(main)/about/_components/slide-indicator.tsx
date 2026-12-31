@@ -58,6 +58,11 @@ export default function SlideIndicator({
   const labeled = dragging ? current : pointed;
   const rowHeight = `${100 / names.length}%`;
 
+  const select = (index: number) => {
+    followScroll();
+    onSelect(index);
+  };
+
   const onPointerDown = (e: PointerEvent<HTMLElement>) => {
     if (!e.isPrimary) return;
     suppressClickRef.current = false;
@@ -93,7 +98,16 @@ export default function SlideIndicator({
     const drag = dragRef.current;
     if (!drag || !e.isPrimary) return;
     dragRef.current = null;
-    if (!drag.moved) return;
+    if (!drag.moved) {
+      // ドラッグの直後のタップには、Chrome が click を送らないことがある
+      if (e.type === "pointerup" && e.pointerType !== "mouse") {
+        const { top, height } = e.currentTarget.getBoundingClientRect();
+        const tapped = Math.floor(((drag.y - top) / height) * names.length);
+        suppressClickRef.current = true;
+        select(Math.min(names.length - 1, Math.max(0, tapped)));
+      }
+      return;
+    }
     setDragging(false);
     const nearest = Math.round(drag.row);
     if (nearest !== drag.index) onFlip(nearest);
@@ -134,8 +148,7 @@ export default function SlideIndicator({
           onClick={(e) => {
             // detail が 0 のクリックはキーボードや支援技術からのもの
             if (suppressClickRef.current && e.detail > 0) return;
-            followScroll();
-            onSelect(index);
+            select(index);
           }}
           onPointerEnter={(e) => e.pointerType === "mouse" && setPointed(index)}
           onFocus={(e) => e.currentTarget.matches(":focus-visible") && setPointed(index)}
