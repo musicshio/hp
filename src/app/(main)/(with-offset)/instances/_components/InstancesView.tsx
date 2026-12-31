@@ -2,10 +2,8 @@
 
 import {
   ComponentRef,
-  createContext,
   ReactNode,
   useCallback,
-  useContext,
   useEffect,
   useLayoutEffect,
   useMemo,
@@ -61,8 +59,6 @@ type Shape = {
   absent?: boolean;
 };
 
-const DarkContext = createContext(false);
-
 type Shader = WebGLProgramParametersWithUniforms;
 
 const SHADOW_MAP = 4096;
@@ -70,41 +66,41 @@ const SHADOW_MAP = 4096;
 const POINTED = 1.06;
 const PRESSED = 0.94;
 
+/** 昼は 0、夜は 1。素材を作り直すと画面が止まるので、値だけを変える */
+const night = { value: 0 };
+
 const cutShadow = (shader: Shader) => {
-  shader.fragmentShader = shader.fragmentShader.replace(
+  shader.uniforms.uNight = night;
+  shader.fragmentShader = `uniform float uNight;\n${shader.fragmentShader}`.replace(
     /}\s*$/,
     `float a = gl_FragColor.a;
     float w = clamp(fwidth(a), 0.001, 0.5);
-    gl_FragColor.a = smoothstep(0.5 - w, 0.5 + w, a);
+    gl_FragColor = vec4(vec3(uNight), smoothstep(0.5 - w, 0.5 + w, a));
     }`,
   );
 };
 
-const inkFor = (dark: boolean) => (shader: Shader) => {
-  shader.fragmentShader = shader.fragmentShader.replace(
+const cutInk = (shader: Shader) => {
+  shader.uniforms.uNight = night;
+  shader.fragmentShader = `uniform float uNight;\n${shader.fragmentShader}`.replace(
     /}\s*$/,
     `float l = dot(gl_FragColor.rgb, vec3(0.2126, 0.7152, 0.0722));
     float w = clamp(fwidth(l), 0.001, 0.05);
     float paper = smoothstep(0.62 - w, 0.62 + w, l);
     float ink = 1.0 - paper;
-    gl_FragColor = vec4(vec3(${dark ? "ink" : "0.0"}), ink);
+    gl_FragColor = vec4(vec3(ink * uNight), ink);
     }`,
   );
 };
-const inkDay = inkFor(false);
-const inkNight = inkFor(true);
 
 function Ink({ flat = false, round = false }: { flat?: boolean; round?: boolean }) {
-  const dark = useContext(DarkContext);
   return (
     <meshStandardMaterial
-      key={String(dark)}
       color="#ffffff"
       roughness={0.9}
       flatShading={flat}
       shadowSide={round ? FrontSide : null}
-      onBeforeCompile={dark ? inkNight : inkDay}
-      customProgramCacheKey={() => (dark ? "ink-night" : "ink-day")}
+      onBeforeCompile={cutInk}
     />
   );
 }
@@ -999,15 +995,12 @@ function Lamp() {
 }
 
 function Ground({ dark }: { dark: boolean }) {
+  const invalidate = useThree((state) => state.invalidate);
+  useEffect(() => invalidate(), [dark, invalidate]);
   return (
     <mesh receiveShadow rotation-x={-Math.PI / 2}>
       <planeGeometry args={[30, 30]} />
-      <shadowMaterial
-        color={dark ? "#ffffff" : "#000000"}
-        opacity={1}
-        toneMapped={false}
-        onBeforeCompile={cutShadow}
-      />
+      <shadowMaterial opacity={1} toneMapped={false} onBeforeCompile={cutShadow} />
     </mesh>
   );
 }
@@ -1023,6 +1016,10 @@ export default function InstancesView({ instances }: InstancesViewProps) {
   const [floor] = useState(createFloor);
   const held = instances.find(({ id }) => id === heldId);
   const settled = useAfterPageTransition();
+
+  useLayoutEffect(() => {
+    night.value = dark ? 1 : 0;
+  }, [dark]);
 
   return (
     <>
@@ -1045,29 +1042,27 @@ export default function InstancesView({ instances }: InstancesViewProps) {
           >
             <ambientLight intensity={0.5} />
             <Lamp />
-            <DarkContext.Provider value={dark}>
-              <Ground dark={dark} />
-              <Motion floor={floor} />
-              {instances.map(({ id, url }, order) =>
-                shapes[id] ? (
-                  <Thing
-                    key={id}
-                    id={id}
-                    order={order}
-                    floor={floor}
-                    onGrab={() => setHeldId(id)}
-                    onRelease={() => setHeldId(null)}
-                    shape={shapes[id]}
-                    held={id === heldId}
-                    onPress={() =>
-                      id === heldId
-                        ? window.open(url, "_blank", "noopener,noreferrer")
-                        : setHeldId(id)
-                    }
-                  />
-                ) : null,
-              )}
-            </DarkContext.Provider>
+            <Ground dark={dark} />
+            <Motion floor={floor} />
+            {instances.map(({ id, url }, order) =>
+              shapes[id] ? (
+                <Thing
+                  key={id}
+                  id={id}
+                  order={order}
+                  floor={floor}
+                  onGrab={() => setHeldId(id)}
+                  onRelease={() => setHeldId(null)}
+                  shape={shapes[id]}
+                  held={id === heldId}
+                  onPress={() =>
+                    id === heldId
+                      ? window.open(url, "_blank", "noopener,noreferrer")
+                      : setHeldId(id)
+                  }
+                />
+              ) : null,
+            )}
             <View />
           </Canvas>
         )}
