@@ -1,10 +1,11 @@
 import { expect, test, type Page } from "@playwright/test";
+import { slideDragSeconds } from "@/lib/design-tokens";
 import { open } from "./a11y/site";
 
 const nav = (page: Page) => page.getByRole("navigation", { name: "スライド" });
 const markerRow = (page: Page) =>
   nav(page).evaluate((node) => {
-    const { top, height } = node.querySelector("[data-mode]")!.getBoundingClientRect();
+    const { top, height } = node.querySelector("[data-marker]")!.getBoundingClientRect();
     return (top - node.getBoundingClientRect().top) / height;
   });
 
@@ -25,7 +26,7 @@ for (const reducedMotion of ["reduce", "no-preference"] as const) {
       const pull = () =>
         nav(page).evaluate(
           (node) =>
-            node.querySelector("[data-mode]")!.getBoundingClientRect().left -
+            node.querySelector("[data-marker]")!.getBoundingClientRect().left -
             node.getBoundingClientRect().left,
         );
       await page.mouse.move(x + width / 2, y + height * 0.1);
@@ -92,3 +93,32 @@ for (const reducedMotion of ["reduce", "no-preference"] as const) {
     });
   });
 }
+
+test.describe("動きあり", () => {
+  test.use({ contextOptions: { reducedMotion: "no-preference" } });
+
+  test("一気にドラッグしても、スライドを1つずつ同じ重さで進む", async ({ page }) => {
+    await open(page, "/about");
+    const { x, y, width, height } = (await nav(page).boundingBox())!;
+    await nav(page).evaluate((node) => {
+      const passed: { name: string; time: number }[] = [];
+      Object.assign(window, { passed });
+      new MutationObserver(() => {
+        const name = node.querySelector("[aria-current]")!.getAttribute("aria-label")!;
+        if (passed.at(-1)?.name !== name) passed.push({ name, time: performance.now() });
+      }).observe(node, { subtree: true, attributeFilter: ["aria-current"] });
+    });
+    await page.mouse.move(x + width / 2, y + height * 0.1);
+    await page.mouse.down();
+    await page.mouse.move(x + width / 2, y + height * 0.9);
+    await page.mouse.up();
+    await expect(page).toHaveURL(/\/about\/design$/);
+    await expect.poll(() => markerRow(page)).toBeCloseTo(4, 1);
+
+    const passed = await page.evaluate(
+      () => (window as unknown as { passed: { name: string; time: number }[] }).passed,
+    );
+    expect(passed.map(({ name }) => name)).toEqual(["Thoughts", "Engineering", "Music", "Design"]);
+    expect(passed.at(-1)!.time - passed[0].time).toBeGreaterThan(slideDragSeconds * 3 * 900);
+  });
+});

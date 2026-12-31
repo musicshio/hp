@@ -21,6 +21,7 @@ import type { OwnSource } from "./web-engineer/own-code";
 import Music from "./music-composer/music";
 import Designer from "./designer/designer";
 import SlideIndicator from "./slide-indicator";
+import { useDotDrag } from "./use-dot-drag";
 import { useWheelStep } from "./use-wheel-step";
 
 const TOUCH = "(hover: none)";
@@ -49,8 +50,6 @@ export default function VerticalSlides({ initialSlide, source }: VerticalSlidesP
   const [placed, setPlaced] = useState(initialSlide === "hero");
   const currentRef = useRef(current);
   const pathname = usePathname();
-  /** slideTo で動いている最中か。gsap.isTweening は最初の描画まで false を返すので使えない。 */
-  const slidingRef = useRef(false);
   const ownPathsRef = useRef<string[]>([]);
 
   const select = useCallback((index: number) => {
@@ -66,61 +65,40 @@ export default function VerticalSlides({ initialSlide, source }: VerticalSlidesP
     });
   }, []);
 
-  const slideTo = useCallback(
+  const settlePath = useCallback(
     (index: number) => {
-      const container = containerRef.current!;
-      const top = index * container.clientHeight;
-      select(index);
-
-      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-        gsap.killTweensOf(container);
-        container.scrollTop = top;
-        return;
-      }
-      const finish = () => {
-        slidingRef.current = false;
-        container.style.scrollSnapType = "";
-      };
-      gsap.to(container, {
-        scrollTop: top,
-        duration: slideChangeSeconds,
-        ease: "power3.out",
-        overwrite: true,
-        onComplete: finish,
-        onInterrupt: finish,
-      });
-      // 直前の動きを上書きすると finish が呼ばれるので、そのあとで設定する
-      slidingRef.current = true;
-      container.style.scrollSnapType = "none";
+      const { path } = slides[index];
+      if (window.location.pathname !== path) replacePath(path);
     },
-    [select],
+    [replacePath],
   );
+
+  const drag = useDotDrag(containerRef, current, select);
 
   const goTo = useCallback(
     (index: number) => {
       const container = containerRef.current;
       if (!container || !slides[index]) return;
 
+      drag.stop();
+      const top = index * container.clientHeight;
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       if (window.matchMedia(TOUCH).matches) {
-        const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        gsap.killTweensOf(container);
-        container.scrollTo({
-          top: index * container.clientHeight,
-          behavior: reduced ? "auto" : "smooth",
-        });
+        container.scrollTo({ top, behavior: reduced ? "auto" : "smooth" });
         return;
       }
 
-      slideTo(index);
-      replacePath(slides[index].path);
+      select(index);
+      gsap.to(container, {
+        scrollTop: top,
+        duration: reduced ? 0 : slideChangeSeconds,
+        ease: "power3.out",
+        overwrite: true,
+      });
+      settlePath(index);
     },
-    [slideTo, replacePath],
+    [drag, select, settlePath],
   );
-
-  const settlePath = useCallback(() => {
-    const { path } = slides[currentRef.current];
-    if (window.location.pathname !== path) replacePath(path);
-  }, [replacePath]);
 
   const step = useCallback((by: number) => goTo(currentRef.current + by), [goTo]);
   useWheelStep(containerRef, step);
@@ -143,16 +121,16 @@ export default function VerticalSlides({ initialSlide, source }: VerticalSlidesP
     let settle: ReturnType<typeof setTimeout>;
 
     const onScroll = () => {
-      if (slidingRef.current || !window.matchMedia(TOUCH).matches) return;
+      if (drag.isMoving() || !window.matchMedia(TOUCH).matches) return;
       const index = Math.round(container.scrollTop / container.clientHeight);
       if (slides[index] && index !== currentRef.current) select(index);
 
       clearTimeout(settle);
-      settle = setTimeout(settlePath, SETTLE_MS);
+      settle = setTimeout(() => settlePath(currentRef.current), SETTLE_MS);
     };
     // めくっている途中で本文に触れたら、指のスクロールに譲る
     const onTouchStart = (e: TouchEvent) => {
-      if (!(e.target as Element).closest("nav")) gsap.killTweensOf(container);
+      if (!(e.target as Element).closest("nav")) drag.stop();
     };
     container.addEventListener("scroll", onScroll, { passive: true });
     container.addEventListener("touchstart", onTouchStart, { passive: true });
@@ -161,7 +139,7 @@ export default function VerticalSlides({ initialSlide, source }: VerticalSlidesP
       container.removeEventListener("scroll", onScroll);
       container.removeEventListener("touchstart", onTouchStart);
     };
-  }, [select, settlePath]);
+  }, [drag, select, settlePath]);
 
   useBrowserLayoutEffect(() => {
     const ownPaths = ownPathsRef.current;
@@ -173,10 +151,11 @@ export default function VerticalSlides({ initialSlide, source }: VerticalSlidesP
     if (index < 0 || index === currentRef.current) return;
 
     const container = containerRef.current!;
+    drag.stop();
     gsap.killTweensOf(container);
     select(index);
     container.scrollTop = index * container.clientHeight;
-  }, [pathname, select]);
+  }, [drag, pathname, select]);
 
   useEffect(() => {
     document.title = `${names[current]} | music_shio`;
@@ -216,10 +195,8 @@ export default function VerticalSlides({ initialSlide, source }: VerticalSlidesP
       <SlideIndicator
         names={names}
         current={current}
-        containerRef={containerRef}
-        slidingRef={slidingRef}
+        drag={drag}
         onSelect={goTo}
-        onFlip={slideTo}
         onRelease={settlePath}
       />
       {contents.map((content, index) => (

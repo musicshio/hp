@@ -1,5 +1,6 @@
-import { PointerEvent, RefObject, useCallback, useEffect, useRef, useState } from "react";
+import { PointerEvent, useRef, useState } from "react";
 import { Box, Stack } from "@mui/material";
+import type { DotDrag } from "./use-dot-drag";
 import { grows, PRESSED_SCALE, sinks } from "@/lib/feedback";
 
 const TOUCH = "@media (hover: none)";
@@ -13,9 +14,6 @@ const FLIP_DISTANCE = 0.6;
 /** ドットが列から外れて動ける最大の距離（px）。 */
 const PULL_LIMIT = 12;
 
-const rowOffset = (row: number, pullX = 0, pullY = 0) =>
-  `translate(${pullX}px, calc(${row * 100}% + ${pullY}px))`;
-
 /** 引くほど重くなり、PULL_LIMIT を超えない。 */
 const resist = (distance: number) =>
   (distance * PULL_LIMIT) / (Math.abs(distance) + PULL_LIMIT * 2);
@@ -23,29 +21,20 @@ const resist = (distance: number) =>
 type SlideIndicatorProps = {
   names: string[];
   current: number;
-  containerRef: RefObject<HTMLElement | null>;
-  slidingRef: RefObject<boolean>;
+  drag: DotDrag;
   onSelect: (index: number) => void;
-  onFlip: (index: number) => void;
-  onRelease: () => void;
+  onRelease: (index: number) => void;
 };
 
 export default function SlideIndicator({
   names,
   current,
-  containerRef,
-  slidingRef,
+  drag: { markerRef, startOffset, hold, release },
   onSelect,
-  onFlip,
   onRelease,
 }: SlideIndicatorProps) {
   const [pointed, setPointed] = useState<number | null>(null);
   const [dragging, setDragging] = useState(false);
-  const { markerRef, startOffset, hold, settle, followScroll } = useMarker(
-    containerRef,
-    slidingRef,
-    current,
-  );
   const dragRef = useRef<{
     x: number;
     y: number;
@@ -57,11 +46,6 @@ export default function SlideIndicator({
 
   const labeled = dragging ? current : pointed;
   const rowHeight = `${100 / names.length}%`;
-
-  const select = (index: number) => {
-    followScroll();
-    onSelect(index);
-  };
 
   const onPointerDown = (e: PointerEvent<HTMLElement>) => {
     if (!e.isPrimary) return;
@@ -87,11 +71,11 @@ export default function SlideIndicator({
     const pulledRow = (e.clientY - top) / rowSize - 0.5;
     const row = Math.min(names.length - 1, Math.max(0, pulledRow));
     drag.row = row;
-    hold(row, resist(e.clientX - left - width / 2), resist((pulledRow - row) * rowSize));
-    if (Math.abs(row - drag.index) > FLIP_DISTANCE) {
-      drag.index = Math.round(row);
-      onFlip(drag.index);
-    }
+    if (Math.abs(row - drag.index) > FLIP_DISTANCE) drag.index = Math.round(row);
+    hold(row, drag.index, {
+      x: resist(e.clientX - left - width / 2),
+      y: resist((pulledRow - row) * rowSize),
+    });
   };
 
   const endDrag = (e: PointerEvent<HTMLElement>) => {
@@ -104,15 +88,14 @@ export default function SlideIndicator({
         const { top, height } = e.currentTarget.getBoundingClientRect();
         const tapped = Math.floor(((drag.y - top) / height) * names.length);
         suppressClickRef.current = true;
-        select(Math.min(names.length - 1, Math.max(0, tapped)));
+        onSelect(Math.min(names.length - 1, Math.max(0, tapped)));
       }
       return;
     }
     setDragging(false);
     const nearest = Math.round(drag.row);
-    if (nearest !== drag.index) onFlip(nearest);
-    settle(nearest);
-    onRelease();
+    release(nearest);
+    onRelease(nearest);
   };
 
   return (
@@ -148,7 +131,7 @@ export default function SlideIndicator({
           onClick={(e) => {
             // detail が 0 のクリックはキーボードや支援技術からのもの
             if (suppressClickRef.current && e.detail > 0) return;
-            select(index);
+            onSelect(index);
           }}
           onPointerEnter={(e) => e.pointerType === "mouse" && setPointed(index)}
           onFocus={(e) => e.currentTarget.matches(":focus-visible") && setPointed(index)}
@@ -180,7 +163,7 @@ export default function SlideIndicator({
         ref={markerRef}
         component="span"
         aria-hidden
-        data-mode="scroll"
+        data-marker
         style={{ transform: startOffset }}
         sx={{
           position: "absolute",
@@ -191,7 +174,6 @@ export default function SlideIndicator({
           width: "100%",
           height: rowHeight,
           pointerEvents: "none",
-          "&:not([data-mode=scroll])": { transition: "transform var(--motion-dot-drag)" },
           "& > *": {
             scale: labeled === current ? String(GROWN_SCALE) : "1",
             transition: "scale var(--motion-state-change)",
@@ -202,7 +184,7 @@ export default function SlideIndicator({
               transitionDuration: "0s",
             },
           }),
-          "@media (prefers-reduced-motion: reduce)": { "&&, && > *": { transition: "none" } },
+          "@media (prefers-reduced-motion: reduce)": { "&& > *": { transition: "none" } },
         }}
       >
         <Box
@@ -222,47 +204,6 @@ export default function SlideIndicator({
   );
 }
 
-/** 現在位置のドット。普段はスクロールの量に、ドラッグ中は指に付いていく。 */
-function useMarker(
-  containerRef: RefObject<HTMLElement | null>,
-  slidingRef: RefObject<boolean>,
-  current: number,
-) {
-  const markerRef = useRef<HTMLElement>(null);
-  const [startOffset] = useState(() => rowOffset(current));
-
-  const place = (mode: "scroll" | "held" | "settling", row: number, pullX = 0, pullY = 0) => {
-    const marker = markerRef.current!;
-    marker.dataset.mode = mode;
-    marker.style.transform = rowOffset(row, pullX, pullY);
-  };
-
-  const followScroll = useCallback(() => {
-    const container = containerRef.current!;
-    place("scroll", container.scrollTop / container.clientHeight);
-  }, [containerRef]);
-
-  useEffect(() => {
-    const container = containerRef.current!;
-    const onScroll = () => {
-      const { mode } = markerRef.current!.dataset;
-      // 離したあとも、切り替えが終わるまではスクロールより先に収まった位置を保つ
-      if (mode === "held" || (mode === "settling" && slidingRef.current)) return;
-      followScroll();
-    };
-    container.addEventListener("scroll", onScroll, { passive: true });
-    return () => container.removeEventListener("scroll", onScroll);
-  }, [containerRef, slidingRef, followScroll]);
-
-  return {
-    markerRef,
-    startOffset,
-    hold: (row: number, pullX: number, pullY: number) => place("held", row, pullX, pullY),
-    settle: (row: number) => place("settling", row),
-    followScroll,
-  };
-}
-
 function Label({
   name,
   row,
@@ -277,7 +218,7 @@ function Label({
   return (
     <Box
       aria-hidden
-      style={{ transform: rowOffset(row, -gap) }}
+      style={{ transform: `translate(${-gap}px, ${row * 100}%)` }}
       sx={{
         position: "absolute",
         top: 0,

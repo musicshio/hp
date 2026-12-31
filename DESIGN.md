@@ -86,9 +86,8 @@ motion:
   label-move:
     duration: 250ms
     timingFunction: cubic-bezier(0.16, 1, 0.3, 1)
-  dot-drag:
-    duration: 1200ms
-    timingFunction: cubic-bezier(0.16, 1, 0.3, 1)
+  slide-drag:
+    duration: 250ms
   loading:
     duration: 500ms
     timingFunction: ease-in-out
@@ -199,7 +198,7 @@ music_shio の個人サイト。配色はモノクロで、縦書きの文章を
 | `slide-indicator` | ドットが1.25倍になり、名前のラベルがフェードインする。`label-enter`（150ms ease）。別のドットに移ると、ラベルが移動する。`label-move`（250ms cubic-bezier(0.16, 1, 0.3, 1)） |
 | `mode-toggle`     | アイコンが1.15倍になる                                                                                                                                                       |
 
-`slide-indicator` の大きいドットは1つだけで、スクロールの量に合わせて小さいドットの上を移動する。ドットの列をドラッグすると、スライドを続けて切り替えられる。ドラッグ中は大きいドットが1.25倍になって指やカーソルに少し遅れて付いていき、名前のラベルを表示する。列の横や両端の外へは、引くほど重くなり、12px より先へは動かない。離すと、一番近いドットの位置に収まる。どちらも `dot-drag`（1200ms cubic-bezier(0.16, 1, 0.3, 1)）。
+`slide-indicator` の大きいドットは1つだけで、スクロールの量に合わせて小さいドットの上を移動する。ドットの列をドラッグすると、スライドを続けて切り替えられる。ドラッグ中は大きいドットが1.25倍になり、名前のラベルを表示する。ドットもスライドも指やカーソルに遅れて付いていき、一気に動かしても、1つ進むのに `slide-drag`（250ms）より短くはならない。列の横や両端の外へは、引くほど重くなり、12px より先へは動かない。離すと、一番近いドットの位置に収まる。
 
 ローディング中はアイコンを点滅させる。`loading`（500ms ease-in-out）。
 
