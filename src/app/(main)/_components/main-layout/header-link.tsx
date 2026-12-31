@@ -14,6 +14,7 @@ const label = {
 /**
  * 背景と反転した文字を1枚にして、translate だけで動かす。
  * width や color を動かすと、次のページの描画でメインスレッドが塞がったときに止まる。
+ * タッチ端末では、iPhone の Safari で引く動きが途中からやり直されるので、少し残してから一度に消す。
  */
 export default function HeaderLink({ href, children }: { href: string; children: string }) {
   const isCurrent = usePathname() === href;
@@ -66,6 +67,10 @@ export default function HeaderLink({ href, children }: { href: string; children:
           transitionDuration: "0s",
         },
         "&&:active > .fill > span": { scale: PRESSED_SCALE },
+        "@media (hover: none) and (prefers-reduced-motion: no-preference)": {
+          "&&&&:not(:active, :focus-visible) > .fill, &&:not(:active, :focus-visible) > .fill > span":
+            { transition: "all 0s var(--motion-background-fill-duration)" },
+        },
       }}
     >
       <Typography variant="caption" component="div" sx={label}>

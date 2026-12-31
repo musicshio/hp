@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { devices, expect, test } from "@playwright/test";
 import { open } from "./a11y/site";
 
 test("現在のページのリンクは、押している間だけ反応して移動しない", async ({ page }) => {
@@ -42,5 +42,30 @@ test("離したあとの背景は、メインスレッドを使わない transla
   await expect
     .poll(() => moved.evaluate((properties) => Array.from(properties).sort()))
     .toEqual(["scale", "translate"]);
+  await context.close();
+});
+
+test("タッチ端末では、背景が途中の幅を見せずに消える", async ({ browser }) => {
+  const context = await browser.newContext({
+    ...devices["Pixel 7"],
+    reducedMotion: "no-preference",
+  });
+  const page = await context.newPage();
+  await open(page, "/about");
+  const link = page.getByRole("banner").getByRole("link", { name: "About", exact: true });
+  const widths = await link.evaluateHandle((element) => {
+    const seen: number[] = [];
+    const look = () => {
+      const { left, width } = element.getBoundingClientRect();
+      const { right } = element.querySelector(".fill")!.getBoundingClientRect();
+      const filled = Math.round(((right - left) / width) * 100) / 100;
+      if (seen[seen.length - 1] !== filled) seen.push(filled);
+      requestAnimationFrame(look);
+    };
+    look();
+    return seen;
+  });
+  await link.tap();
+  await expect.poll(() => widths.jsonValue()).toEqual([0, 1, 0]);
   await context.close();
 });
