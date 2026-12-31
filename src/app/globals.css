@@ -78,6 +78,15 @@ body {
     pointer-events: none;
 }
 
+/* ヘッダーと背景は遷移中も動いているので、止まった前の画面を重ねない */
+::view-transition-old(root) {
+    display: none;
+}
+
+::view-transition-new(root) {
+    animation: none;
+}
+
 ::view-transition-old(.page) {
     animation: page-out var(--motion-page-out) both;
 }
