@@ -191,7 +191,7 @@ export default function SlideIndicator({
           width: "100%",
           height: rowHeight,
           pointerEvents: "none",
-          "&:not([data-mode=scroll])": { transition: "transform var(--motion-state-change)" },
+          "&:not([data-mode=scroll])": { transition: "transform var(--motion-dot-drag)" },
           "& > *": {
             scale: labeled === current ? String(GROWN_SCALE) : "1",
             transition: "scale var(--motion-state-change)",
