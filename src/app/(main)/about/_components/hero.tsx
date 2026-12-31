@@ -45,7 +45,7 @@ export default function Hero() {
       }}
     >
       <AboutTitle />
-      <VerticalCopy right={{ xs: "20vw", sm: "24vw" }}>
+      <VerticalCopy right={{ xs: "20vw", sm: "max(24vw, 330px)" }}>
         アカデミアと社会の隙間に落っこちた曖昧なアーティストです。
       </VerticalCopy>
       <Box
@@ -57,7 +57,7 @@ export default function Hero() {
           display: "flex",
           flexWrap: "wrap",
           columnGap: "0.8em",
-          width: { xs: "56vw", sm: 360 },
+          width: { xs: "56vw", sm: "min(360px, 100vw - 420px)" },
           m: 0,
           p: 0,
           listStyle: "none",
