@@ -492,10 +492,28 @@ const unlock = (body: Body) => {
   body.angularFactor.set(1, 1, 1);
 };
 
-const liftedHeight = (body: Body) => {
+const FALLING = 0.5;
+
+/** 宙にいる間に持ち直しても上がり続けないよう、今の高さではなく真下で支えているものから測る */
+const groundBelow = (body: Body, { things }: Floor) => {
   body.updateAABB();
-  const bottom = body.aabb.lowerBound.y;
-  return body.position.y - bottom + Math.max(bottom + LIFT, 0.55);
+  const { lowerBound: low, upperBound: high } = body.aabb;
+  if (body.sleepState === Body.SLEEPING) return low.y;
+  const tops = Array.from(things.values())
+    .filter(({ body: other, group, hold }) => {
+      if (other === body || hold || !group.visible) return false;
+      if (other.position.y > body.position.y || Math.abs(other.velocity.y) > FALLING) return false;
+      other.updateAABB();
+      const { lowerBound: l, upperBound: h } = other.aabb;
+      return l.x < high.x && h.x > low.x && l.z < high.z && h.z > low.z;
+    })
+    .map(({ body: other }) => other.aabb.upperBound.y);
+  return Math.min(low.y, Math.max(0, ...tops));
+};
+
+const liftedHeight = (body: Body, floor: Floor) => {
+  const ground = groundBelow(body, floor);
+  return body.position.y - body.aabb.lowerBound.y + Math.max(ground + LIFT, 0.55);
 };
 
 const boundsFor = (portrait: boolean) =>
@@ -680,7 +698,7 @@ function Thing({ id, shape, order, floor, held, onPress, onGrab, onRelease }: Th
       thing.body.angularFactor.set(0, 1, 0);
       thing.body.allowSleep = false;
       thing.body.wakeUp();
-      thing.hold = { y: liftedHeight(thing.body) };
+      thing.hold = { y: liftedHeight(thing.body, floor) };
     } else if (!held && thing.hold) {
       thing.hold = null;
       thing.body.allowSleep = true;
@@ -735,10 +753,11 @@ function Thing({ id, shape, order, floor, held, onPress, onGrab, onRelease }: Th
         if (Math.hypot(m.clientX - clientX, m.clientY - clientY) < 5) return;
         grabbed = true;
         respond({ state: "grabbed" });
+        const lifted = liftedHeight(body, floor);
         unlock(body);
         body.allowSleep = false;
         body.wakeUp();
-        thing.hold = { y: thing.hold?.y ?? body.position.y + 0.1 };
+        thing.hold = { y: thing.hold?.y ?? Math.min(body.position.y + 0.1, lifted) };
         onGrab();
         get().invalidate();
       }
