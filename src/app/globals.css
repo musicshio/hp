@@ -79,19 +79,28 @@ body {
     overflow-y: clip;
 }
 
-::view-transition-old(.page-title-char),
-::view-transition-new(.page-title-char) {
+::view-transition-new(.page-title) {
+    animation: none;
+}
+
+.page-title[data-entering] > span {
+    overflow-y: clip;
+}
+
+.page-title[data-entering] > span > span {
+    display: inline-block;
+    animation: title-roll-in var(--motion-title-change) backwards;
+    animation-duration: calc(var(--motion-title-change-duration) + var(--order) * var(--motion-title-change-step));
+}
+
+::view-transition-old(.page-title-char) {
     width: auto;
     height: 100%;
     object-fit: none;
     object-position: left top;
     mix-blend-mode: normal;
-    animation: title-roll-in var(--motion-title-change);
-}
-
-::view-transition-old(.page-title-char) {
     transform: translateY(-100%);
-    animation-name: title-roll-out;
+    animation: title-roll-out var(--motion-title-change);
 }
 
 @keyframes title-roll-out {
@@ -106,49 +115,42 @@ body {
     }
 }
 
-::view-transition-old(.title-order-1),
-::view-transition-new(.title-order-1) {
+::view-transition-old(.title-order-1) {
     animation-duration: calc(var(--motion-title-change-duration) + 1 * var(--motion-title-change-step));
 }
 
-::view-transition-old(.title-order-2),
-::view-transition-new(.title-order-2) {
+::view-transition-old(.title-order-2) {
     animation-duration: calc(var(--motion-title-change-duration) + 2 * var(--motion-title-change-step));
 }
 
-::view-transition-old(.title-order-3),
-::view-transition-new(.title-order-3) {
+::view-transition-old(.title-order-3) {
     animation-duration: calc(var(--motion-title-change-duration) + 3 * var(--motion-title-change-step));
 }
 
-::view-transition-old(.title-order-4),
-::view-transition-new(.title-order-4) {
+::view-transition-old(.title-order-4) {
     animation-duration: calc(var(--motion-title-change-duration) + 4 * var(--motion-title-change-step));
 }
 
-::view-transition-old(.title-order-5),
-::view-transition-new(.title-order-5) {
+::view-transition-old(.title-order-5) {
     animation-duration: calc(var(--motion-title-change-duration) + 5 * var(--motion-title-change-step));
 }
 
-::view-transition-old(.title-order-6),
-::view-transition-new(.title-order-6) {
+::view-transition-old(.title-order-6) {
     animation-duration: calc(var(--motion-title-change-duration) + 6 * var(--motion-title-change-step));
 }
 
-::view-transition-old(.title-order-7),
-::view-transition-new(.title-order-7) {
+::view-transition-old(.title-order-7) {
     animation-duration: calc(var(--motion-title-change-duration) + 7 * var(--motion-title-change-step));
 }
 
-::view-transition-old(.title-order-8),
-::view-transition-new(.title-order-8) {
+::view-transition-old(.title-order-8) {
     animation-duration: calc(var(--motion-title-change-duration) + 8 * var(--motion-title-change-step));
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .site-enter {
-        animation: none;
+    .site-enter,
+    .page-title * {
+        animation: none !important;
     }
 
     :is(a, button),

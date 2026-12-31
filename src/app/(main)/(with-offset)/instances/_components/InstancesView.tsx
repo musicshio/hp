@@ -51,6 +51,7 @@ import { ConvexGeometry } from "three/examples/jsm/geometries/ConvexGeometry.js"
 import VerticalTitles from "@/app/(main)/_components/vertical-titles";
 import { Instance } from "@/app/(main)/(with-offset)/instances/data";
 import { viewTurnSeconds } from "@/lib/design-tokens";
+import { useAfterPageTransition } from "@/lib/page-transition";
 
 type Triplet = [number, number, number];
 
@@ -992,29 +993,6 @@ function Ground({ dark }: { dark: boolean }) {
       />
     </mesh>
   );
-}
-
-const pageTransitionSettled = () =>
-  Promise.allSettled(
-    document
-      .getAnimations()
-      .filter(
-        ({ effect }) =>
-          effect instanceof KeyframeEffect && effect.pseudoElement?.startsWith("::view-transition"),
-      )
-      .map(({ finished }) => finished),
-  );
-
-function useAfterPageTransition() {
-  const [settled, setSettled] = useState(false);
-  useEffect(() => {
-    let mounted = true;
-    pageTransitionSettled().then(() => mounted && setSettled(true));
-    return () => {
-      mounted = false;
-    };
-  }, []);
-  return settled;
 }
 
 export type InstancesViewProps = {
