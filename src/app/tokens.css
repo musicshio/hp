@@ -28,7 +28,8 @@
   --motion-state-change-duration: 300ms;
   --motion-background-fill: 300ms ease;
   --motion-background-fill-duration: 300ms;
-  --motion-slide-change: 700ms;
+  --motion-slide-change: 500ms;
+  --motion-view-turn: 240000ms;
   --motion-icon-change: 400ms ease;
   --motion-icon-change-duration: 400ms;
   --motion-label-enter: 150ms ease;

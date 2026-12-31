@@ -1,18 +1,6 @@
 import { RefObject, useEffect } from "react";
+import { scrollsInside } from "./scrolls-inside";
 import { createWheelGesture } from "./wheel-gesture";
-
-const canScroll = (element: Element, deltaY: number) => {
-  const { scrollTop, scrollHeight, clientHeight } = element;
-  if (!/auto|scroll/.test(getComputedStyle(element).overflowY)) return false;
-  return deltaY > 0 ? scrollTop + clientHeight < scrollHeight - 1 : scrollTop > 0;
-};
-
-const scrollsInside = (root: Element, target: Element, deltaY: number) => {
-  for (let at: Element | null = target; at && at !== root; at = at.parentElement) {
-    if (canScroll(at, deltaY)) return true;
-  }
-  return false;
-};
 
 export function useWheelStep(ref: RefObject<HTMLElement | null>, onStep: (by: number) => void) {
   useEffect(() => {
