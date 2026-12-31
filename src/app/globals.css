@@ -60,10 +60,10 @@ body {
     }
     45% {
         opacity: 1;
-        transform: translateY(0.18em);
+        transform: translateY(0.09em);
     }
     75% {
-        transform: translateY(-0.05em);
+        transform: translateY(-0.025em);
     }
 }
 
