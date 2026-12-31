@@ -40,8 +40,7 @@
   --motion-label-move: 250ms cubic-bezier(0.16, 1, 0.3, 1);
   --motion-label-move-duration: 250ms;
   --motion-slide-drag: 150ms;
-  --motion-pointer-follow: 1000ms;
-  --motion-text-follow: 400ms;
+  --motion-pointer-follow: 500ms;
   --motion-touch-hold: 400ms;
   --motion-tilt-reset: 4000ms;
   --motion-loading: 500ms ease-in-out;

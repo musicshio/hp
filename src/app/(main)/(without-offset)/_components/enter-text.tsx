@@ -1,6 +1,5 @@
 "use client";
-import { useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
-import { useTextPush } from "./use-text-push";
+import { useState, useSyncExternalStore, type CSSProperties } from "react";
 
 const subscribe = () => () => {};
 
@@ -10,14 +9,12 @@ export default function EnterText({ text }: { text: string }) {
     () => false,
     () => true,
   );
-  const charsRef = useRef<HTMLSpanElement>(null);
-  useTextPush(charsRef);
   const [firstView] = useState(hydrating);
 
   return (
     <>
       <span className="sr-only">{text}</span>
-      <span ref={charsRef} aria-hidden>
+      <span aria-hidden>
         {text.match(/.[、。]?/g)?.map((char, index) => (
           <span
             key={index}
