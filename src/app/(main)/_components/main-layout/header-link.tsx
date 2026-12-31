@@ -3,6 +3,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Box, Typography } from "@mui/material";
 import { sinks } from "@/lib/feedback";
+import { finishPageTransition } from "@/lib/page-transition";
 
 export default function HeaderLink({ href, children }: { href: string; children: string }) {
   const isCurrent = usePathname() === href;
@@ -13,6 +14,7 @@ export default function HeaderLink({ href, children }: { href: string; children:
       href={href}
       aria-current={isCurrent ? "page" : undefined}
       onClick={isCurrent ? (e: MouseEvent) => e.preventDefault() : undefined}
+      onNavigate={finishPageTransition}
       sx={{
         position: "relative",
         display: "inline-flex",
@@ -23,7 +25,7 @@ export default function HeaderLink({ href, children }: { href: string; children:
         fontSize: "1.5rem",
         color: "inherit",
         textDecoration: "none",
-        pointerEvents: isCurrent ? "none" : "auto",
+        cursor: isCurrent ? "default" : "pointer",
         "&::before": {
           content: '""',
           position: "absolute",
@@ -37,8 +39,8 @@ export default function HeaderLink({ href, children }: { href: string; children:
           transition: "scale var(--motion-state-change), color var(--motion-background-fill)",
         },
         "@media (hover: hover)": {
-          "&:hover::before": { width: "100%" },
-          "&&:hover > *": { color: "background.default" },
+          "&:not([aria-current]):hover::before": { width: "100%" },
+          "&&:not([aria-current]):hover > *": { color: "background.default" },
         },
         "&:focus-visible::before, &:active::before": { width: "100%" },
         "&:active::before": { transitionDuration: "0s" },
