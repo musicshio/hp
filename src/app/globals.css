@@ -28,6 +28,7 @@
 
 html {
     -webkit-tap-highlight-color: transparent;
+    overscroll-behavior-y: none;
 }
 
 :is(a, button):focus-visible {

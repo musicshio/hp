@@ -42,6 +42,21 @@ for (const reducedMotion of ["reduce", "no-preference"] as const) {
     test.describe("SP", () => {
       test.use({ viewport: { width: 375, height: 812 }, isMobile: true, hasTouch: true });
 
+      test("本文のスワイプに大きいドットが付いていく", async ({ page }) => {
+        await open(page, "/about");
+        const client = await page.context().newCDPSession(page);
+        const touch = (type: "touchStart" | "touchMove", y: number) =>
+          client.send("Input.dispatchTouchEvent", { type, touchPoints: [{ x: 150, y }] });
+        await touch("touchStart", 600);
+        for (let y = 580; y >= 180; y -= 20) await touch("touchMove", y);
+        const row = await markerRow(page);
+        expect(row).toBeGreaterThan(0.3);
+        expect(row).toBeLessThan(0.7);
+        await client.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+        await expect(page).toHaveURL(/\/about\/thoughts$/);
+        await expect.poll(() => markerRow(page)).toBeCloseTo(1, 1);
+      });
+
       test("ドットの列をドラッグしてスライドを切り替える", async ({ page }) => {
         await open(page, "/about");
         const { x, y, width, height } = (await nav(page).boundingBox())!;

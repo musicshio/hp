@@ -50,6 +50,7 @@ import {
 import { ConvexGeometry } from "three/examples/jsm/geometries/ConvexGeometry.js";
 import VerticalTitles from "@/app/(main)/_components/vertical-titles";
 import { Instance } from "@/app/(main)/(with-offset)/instances/data";
+import { viewTurnSeconds } from "@/lib/design-tokens";
 
 type Triplet = [number, number, number];
 
@@ -821,6 +822,25 @@ function View() {
   const home = 5.4 * Math.max(1, (0.62 * height) / width);
   const near = 1.8;
   const far = home * 1.5;
+  const [reducedMotion] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)"));
+  const turning = useRef({ paused: false, speed: 0 });
+
+  useFrame(({ invalidate }, delta) => {
+    const controls = ref.current;
+    if (!controls || reducedMotion.matches) return;
+    invalidate();
+    const turn = turning.current;
+    if (turn.paused || !controls.enableRotate) {
+      turn.speed = 0;
+      return;
+    }
+    const time = Math.min(delta, 1 / 20);
+    turn.speed = MathUtils.damp(turn.speed, (Math.PI * 2) / viewTurnSeconds, 1, time);
+    camera.position
+      .sub(controls.target)
+      .applyAxisAngle(camera.up, turn.speed * time)
+      .add(controls.target);
+  }, -2);
 
   useEffect(() => {
     camera.position.set(-1, 1.8, 5).setLength(home);
@@ -902,8 +922,14 @@ function View() {
       maxDistance={far}
       maxPolarAngle={1.36}
       onChange={keepInside}
-      onStart={() => ref.current?.domElement?.style.setProperty("cursor", "grabbing")}
-      onEnd={() => ref.current?.domElement?.style.removeProperty("cursor")}
+      onStart={() => {
+        turning.current.paused = true;
+        ref.current?.domElement?.style.setProperty("cursor", "grabbing");
+      }}
+      onEnd={() => {
+        turning.current.paused = false;
+        ref.current?.domElement?.style.removeProperty("cursor");
+      }}
     />
   );
 }
