@@ -100,13 +100,17 @@ test.describe("動きあり", () => {
   test("一気にドラッグしても、スライドを1つずつ同じ重さで進む", async ({ page }) => {
     await open(page, "/about");
     const { x, y, width, height } = (await nav(page).boundingBox())!;
-    await nav(page).evaluate((node) => {
-      const passed: { name: string; time: number }[] = [];
+    // aria-current は、描画が遅れると React が更新をまとめて途中を飛ばすので、スクロール位置で数える
+    await nav(page).evaluate(({ parentElement }) => {
+      const container = parentElement!;
+      const passed: { slide: number; time: number }[] = [];
       Object.assign(window, { passed });
-      new MutationObserver(() => {
-        const name = node.querySelector("[aria-current]")!.getAttribute("aria-label")!;
-        if (passed.at(-1)?.name !== name) passed.push({ name, time: performance.now() });
-      }).observe(node, { subtree: true, attributeFilter: ["aria-current"] });
+      const watch = () => {
+        const slide = Math.round(container.scrollTop / container.clientHeight);
+        if (passed.at(-1)?.slide !== slide) passed.push({ slide, time: performance.now() });
+        requestAnimationFrame(watch);
+      };
+      watch();
     });
     await page.mouse.move(x + width / 2, y + height * 0.1);
     await page.mouse.down();
@@ -116,9 +120,9 @@ test.describe("動きあり", () => {
     await expect.poll(() => markerRow(page)).toBeCloseTo(4, 1);
 
     const passed = await page.evaluate(
-      () => (window as unknown as { passed: { name: string; time: number }[] }).passed,
+      () => (window as unknown as { passed: { slide: number; time: number }[] }).passed,
     );
-    expect(passed.map(({ name }) => name)).toEqual(["Thoughts", "Engineering", "Music", "Design"]);
-    expect(passed.at(-1)!.time - passed[0].time).toBeGreaterThan(slideDragSeconds * 3 * 900);
+    expect(passed.map(({ slide }) => slide)).toEqual([0, 1, 2, 3, 4]);
+    expect(passed[4].time - passed[1].time).toBeGreaterThan(slideDragSeconds * 3 * 900);
   });
 });
