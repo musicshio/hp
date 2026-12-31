@@ -8,6 +8,8 @@ import {
   tiltResetSeconds,
   touchHoldSeconds,
 } from "@/lib/design-tokens";
+import { outlineOf, sectionCenter, sectionScale } from "@/lib/cube-section";
+import { provideSection, sectionCovering } from "@/lib/mode-change";
 
 const VERT = `
 attribute vec2 aPos;
@@ -22,6 +24,7 @@ uniform float uTime;
 uniform float uDark;
 uniform float uEdgeFade;
 uniform vec2 uCenter;
+uniform float uScale;
 uniform vec3 uCutX;
 uniform vec3 uCutY;
 uniform vec3 uCutOrigin;
@@ -72,15 +75,13 @@ void main() {
   float alpha = fog * mix(0.07, 0.09, uDark);
   alpha += (hash(gl_FragCoord.xy) - 0.5) / 255.0;
 
-  bool narrow = uRes.x < 900.0;
-  float scale = narrow ? uRes.x * 0.19 : min(uRes.y * 0.23, uRes.x * 0.15);
-  vec2 local = (screen - uCenter) / scale;
+  vec2 local = (screen - uCenter) / uScale;
   vec3 body = abs(uCutOrigin + local.x * uCutX + local.y * uCutY);
   float outside = max(body.x, max(body.y, body.z)) - 1.0;
   float drift = 2.4 + 0.5 * sin(uTime * 0.05);
   float depth = dot(local, vec2(cos(drift), sin(drift)));
   float veil = smoothstep(-0.5, 0.95, depth + 2.2 * (fbm(p * 2.0 + q + vec2(8.3, 2.1)) - 0.47));
-  float edge = 1.2 / scale;
+  float edge = 1.2 / uScale;
   float ink = 1.0 - smoothstep(-mix(edge, 0.5, veil), edge, outside);
   ink *= 1.0 - veil;
   alpha = mix(max(alpha, 0.0), 1.0, ink);
@@ -91,11 +92,6 @@ void main() {
 const TURN = { x: 0.18, y: 0.13 };
 const TAP_REACH = 40;
 const TILT_REACH = Math.sin((25 * Math.PI) / 180);
-
-const centerOf = (width: number, height: number) => ({
-  x: width * (width < 900 ? 0.62 : 0.67),
-  y: height * 0.5,
-});
 
 const clamp = (value: number) => Math.max(-1, Math.min(1, value));
 
@@ -184,6 +180,7 @@ export default function Fog() {
     const uDark = uniform("uDark");
     const uEdgeFade = uniform("uEdgeFade");
     const uCenter = uniform("uCenter");
+    const uScale = uniform("uScale");
     const uCutX = uniform("uCutX");
     const uCutY = uniform("uCutY");
     const uCutOrigin = uniform("uCutOrigin");
@@ -211,8 +208,9 @@ export default function Fog() {
 
     const draw = () => {
       gl.uniform2f(uRes, window.innerWidth, window.innerHeight);
-      const center = centerOf(window.innerWidth, window.innerHeight);
+      const center = sectionCenter(window.innerWidth, window.innerHeight);
       gl.uniform2f(uCenter, center.x, center.y);
+      gl.uniform1f(uScale, sectionScale(window.innerWidth, window.innerHeight));
       gl.uniform1f(uDpr, canvas.width / window.innerWidth);
       gl.uniform1f(uTime, time);
       gl.uniform1f(uDark, dark);
@@ -232,6 +230,10 @@ export default function Fog() {
       if (figure === 0 || figure === 1) exit = sideOf(time);
       const change = dt / sectionChangeSeconds;
       figure += Math.max(-change, Math.min(change, figureRef.current - figure));
+      if (sectionCovering()) {
+        dark = targetDark();
+        figure = 0;
+      }
       if (gravity && level) {
         const settle = 1 - Math.exp(-dt / tiltResetSeconds);
         level.x += (gravity.x - level.x) * settle;
@@ -277,7 +279,7 @@ export default function Fog() {
       if (e.pointerType !== "touch" || !e.isPrimary) return;
       clearTimeout(releaseTimer);
       pressedAt = performance.now();
-      const center = centerOf(window.innerWidth, window.innerHeight);
+      const center = sectionCenter(window.innerWidth, window.innerHeight);
       const [dx, dy] = [e.clientX - center.x, e.clientY - center.y];
       const distance = Math.hypot(dx, dy, TAP_REACH);
       touch = {
@@ -324,6 +326,18 @@ export default function Fog() {
     redrawRef.current = redraw;
     const modeObserver = new MutationObserver(redraw);
 
+    const withdrawSection = provideSection(() => {
+      const { innerWidth: width, innerHeight: height } = window;
+      return {
+        outline: outlineOf(
+          cutAt(time, turn, 1, exit),
+          sectionCenter(width, height),
+          sectionScale(width, height),
+        ),
+        shown: figureRef.current === 1,
+      };
+    });
+
     resize();
     start();
     modeObserver.observe(root, { attributes: true, attributeFilter: ["class"] });
@@ -340,6 +354,7 @@ export default function Fog() {
       cancelAnimationFrame(raf);
       clearTimeout(releaseTimer);
       redrawRef.current = () => {};
+      withdrawSection();
       modeObserver.disconnect();
       reducedMotion.removeEventListener("change", start);
       window.removeEventListener("resize", resize);

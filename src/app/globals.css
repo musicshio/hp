@@ -43,6 +43,51 @@ body {
         color var(--motion-color-mode);
 }
 
+/* 断面が広がって画面を覆い、通ったところから次のモードに変わる */
+[data-mode-change] body {
+    transition: none;
+}
+
+[data-mode-change] * {
+    view-transition-name: none !important;
+}
+
+[data-mode-change]::view-transition {
+    pointer-events: none;
+}
+
+[data-mode-change]::view-transition-old(root) {
+    animation: none;
+}
+
+[data-mode-change]::view-transition-new(root) {
+    mix-blend-mode: normal;
+    animation: section-cover var(--motion-mode-change) both;
+}
+
+@keyframes section-cover {
+    from {
+        clip-path: var(--section-from);
+    }
+    to {
+        clip-path: var(--section-to);
+    }
+}
+
+/* 丸に影が重なって、月の形になる */
+.moon-shade {
+    transform: translateX(-10px);
+    transition: transform var(--motion-icon-change);
+}
+
+.dark .moon-shade {
+    transform: none;
+}
+
+[data-mode-change] .moon-shade {
+    transition-delay: calc(var(--motion-mode-change-duration) / 2);
+}
+
 /* 最初に開いたときだけ、ページの中身がゆっくり現れる。終わったあとは何も残さない */
 .site-enter {
     animation: site-enter var(--motion-enter) backwards;
@@ -201,6 +246,7 @@ body {
         animation: none !important;
     }
 
+    body,
     :is(a, button),
     :is(a, button)::before,
     :is(a, button) * {
