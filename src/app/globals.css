@@ -73,6 +73,11 @@ body {
     }
 }
 
+/* 遷移中は画面全体を覆うので、下のリンクを押せるようにする */
+::view-transition {
+    pointer-events: none;
+}
+
 ::view-transition-old(.page) {
     animation: page-out var(--motion-page-out) both;
 }
