@@ -1,7 +1,21 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { open } from "./a11y/site";
 
 const isChanging = () => "modeChange" in document.documentElement.dataset;
+
+/** 重ねる幕はすぐ消えるので、押したあとに探すと遅い環境では間に合わない。押す前から見張る */
+const watchVeil = (page: Page) =>
+  page.evaluateHandle(() => {
+    const record = { seen: false };
+    const observer = new MutationObserver(() => {
+      const veil = document.querySelector(".mode-veil");
+      if (!veil?.checkVisibility()) return;
+      record.seen = true;
+      observer.disconnect();
+    });
+    observer.observe(document.body, { childList: true });
+    return record;
+  });
 
 test.describe("動きあり", () => {
   test.use({ contextOptions: { reducedMotion: "no-preference" } });
@@ -13,8 +27,9 @@ test.describe("動きあり", () => {
         ["ダークモードに切り替え", true],
         ["ライトモードに切り替え", false],
       ] as const) {
+        const veiled = await watchVeil(page);
         await page.getByRole("button", { name: label }).click();
-        await expect(page.locator(".mode-veil")).toBeVisible();
+        await expect.poll(() => veiled.evaluate(({ seen }) => seen)).toBe(true);
         await expect.poll(() => page.evaluate(isChanging)).toBe(false);
         await expect(page.locator("html")).toHaveClass(dark ? /dark/ : /light/);
         await expect(page.locator("body")).toHaveCSS(
