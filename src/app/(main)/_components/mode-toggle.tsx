@@ -26,7 +26,6 @@ export default function ModeToggle() {
   return (
     <IconButton
       onClick={toggle}
-      data-mode-toggle
       aria-label={mode === "dark" ? "ライトモードに切り替え" : "ダークモードに切り替え"}
       color="inherit"
       disableRipple

@@ -7,7 +7,7 @@ test.describe("動きあり", () => {
   test.use({ contextOptions: { reducedMotion: "no-preference" } });
 
   for (const path of ["/", "/instances", "/about"]) {
-    test(`断面が画面を覆ってモードが切り替わる ${path}`, async ({ page }) => {
+    test(`白黒が反転してモードが切り替わる ${path}`, async ({ page }) => {
       await open(page, path);
       for (const [label, dark] of [
         ["ダークモードに切り替え", true],
@@ -29,7 +29,7 @@ test.describe("動きあり", () => {
     await open(page, "/instances");
     const colors = await page.evaluate(async () => {
       const root = document.documentElement;
-      document.querySelector<HTMLElement>("[data-mode-toggle]")!.click();
+      document.querySelector<HTMLElement>('button[aria-label="ダークモードに切り替え"]')!.click();
       while (!root.classList.contains("dark")) await new Promise(requestAnimationFrame);
       return Array.from(
         document.querySelectorAll("header nav a"),

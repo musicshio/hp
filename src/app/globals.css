@@ -52,6 +52,7 @@ body {
     height: 100lvh;
     z-index: 9999;
     pointer-events: none;
+    background: #fff;
     mix-blend-mode: difference;
 }
 
