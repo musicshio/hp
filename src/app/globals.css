@@ -83,8 +83,9 @@ body {
     animation: none;
 }
 
+/* overflow で切ると、Safari では行が高くなって下のリンクがずれる */
 .page-title[data-entering] > span {
-    overflow-y: clip;
+    clip-path: inset(0 -1em);
 }
 
 .page-title[data-entering] > span > span {
