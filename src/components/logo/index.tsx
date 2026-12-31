@@ -12,13 +12,7 @@ export default function Logo(props: LogoProps) {
           backgroundPosition: "center",
           backgroundRepeat: "no-repeat",
         }),
-        (theme) =>
-          theme.applyStyles("dark", {
-            backgroundImage: "url(/images/shio_logo_white.png)",
-            backgroundSize: "contain",
-            backgroundPosition: "center",
-            backgroundRepeat: "no-repeat",
-          }),
+        (theme) => theme.applyStyles("dark", { filter: "invert(1)" }),
       ]}
     />
   );

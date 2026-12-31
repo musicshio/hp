@@ -43,35 +43,21 @@ body {
         color var(--motion-color-mode);
 }
 
-/* 断面が広がって画面を覆い、通ったところから次のモードに変わる */
-[data-mode-change] body {
-    transition: none;
-}
-
-[data-mode-change] * {
-    view-transition-name: none !important;
-}
-
-[data-mode-change]::view-transition {
+/* 重ねたところの白黒を反転させる */
+.mode-veil {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100lvh;
+    z-index: 9999;
     pointer-events: none;
+    mix-blend-mode: difference;
 }
 
-[data-mode-change]::view-transition-old(root) {
-    animation: none;
-}
-
-[data-mode-change]::view-transition-new(root) {
-    mix-blend-mode: normal;
-    animation: section-cover var(--motion-mode-change) both;
-}
-
-@keyframes section-cover {
-    from {
-        clip-path: var(--section-from);
-    }
-    to {
-        clip-path: var(--section-to);
-    }
+/* 反転した画面と入れ替わる瞬間に、色の変化が遅れて見えないようにする */
+[data-mode-settling] * {
+    transition: none !important;
 }
 
 /* 丸に影が重なって、月の形になる */
@@ -80,12 +66,8 @@ body {
     transition: transform var(--motion-icon-change);
 }
 
-.dark .moon-shade {
+:is(.dark:not([data-mode-change="light"]), [data-mode-change="dark"]) .moon-shade {
     transform: none;
-}
-
-[data-mode-change] .moon-shade {
-    transition-delay: calc(var(--motion-mode-change-duration) / 2);
 }
 
 /* 最初に開いたときだけ、ページの中身がゆっくり現れる。終わったあとは何も残さない */

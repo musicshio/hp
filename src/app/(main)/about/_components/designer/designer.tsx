@@ -152,8 +152,7 @@ export default function Designer() {
               aspectRatio: "43 / 24",
               background: "url(/images/shio_logo_black.png) left bottom / contain no-repeat",
             },
-            (theme) =>
-              theme.applyStyles("dark", { backgroundImage: "url(/images/shio_logo_white.png)" }),
+            (theme) => theme.applyStyles("dark", { filter: "invert(1)" }),
           ]}
         ></Box>
       </Box>

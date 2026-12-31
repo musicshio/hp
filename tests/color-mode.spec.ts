@@ -14,11 +14,7 @@ test.describe("動きあり", () => {
         ["ライトモードに切り替え", false],
       ] as const) {
         await page.getByRole("button", { name: label }).click();
-        await page.waitForFunction(() =>
-          document
-            .getAnimations()
-            .some((a) => a instanceof CSSAnimation && a.animationName === "section-cover"),
-        );
+        await expect(page.locator(".mode-veil")).toBeVisible();
         await expect.poll(() => page.evaluate(isChanging)).toBe(false);
         await expect(page.locator("html")).toHaveClass(dark ? /dark/ : /light/);
         await expect(page.locator("body")).toHaveCSS(
@@ -29,11 +25,25 @@ test.describe("動きあり", () => {
     });
   }
 
+  test("入れ替わる瞬間にヘッダーの文字が消えない", async ({ page }) => {
+    await open(page, "/instances");
+    const colors = await page.evaluate(async () => {
+      const root = document.documentElement;
+      document.querySelector<HTMLElement>("[data-mode-toggle]")!.click();
+      while (!root.classList.contains("dark")) await new Promise(requestAnimationFrame);
+      return Array.from(
+        document.querySelectorAll("header nav a"),
+        (a) => getComputedStyle(a).color,
+      );
+    });
+    expect(colors).toEqual(["rgb(255, 255, 255)", "rgb(255, 255, 255)"]);
+  });
+
   test("切り替えの途中でもう一度押すと元のモードに戻る", async ({ page }) => {
     await open(page, "/");
     const toggle = page.getByRole("button", { name: /モードに切り替え/ });
     await toggle.click();
-    await page.waitForTimeout(300);
+    await expect(page.locator(".mode-veil")).toBeVisible();
     await toggle.click();
     await expect.poll(() => page.evaluate(isChanging)).toBe(false);
     await expect(page.locator("html")).toHaveClass(/light/);

@@ -6,7 +6,7 @@ import { IconButton, SvgIcon } from "@mui/material";
 import { useColorScheme } from "@mui/material/styles";
 import { writeOverride } from "@/lib/day-night";
 import { grows, sinks } from "@/lib/feedback";
-import { changeMode } from "@/lib/mode-change";
+import { changeMode, headingMode } from "@/lib/mode-change";
 
 const ICON_SIZE = { xs: 24, sm: 20 };
 const BUTTON_SIZE = { xs: 44, sm: 30 };
@@ -17,15 +17,16 @@ export default function ModeToggle() {
   const maskId = useId();
 
   const toggle = () => {
-    const current = mode === "system" ? systemMode : mode;
+    const current = headingMode() ?? (mode === "system" ? systemMode : mode);
     const next = current === "dark" ? "light" : "dark";
     writeOverride(next, new Date());
-    changeMode(() => flushSync(() => setMode(next)));
+    changeMode(next, (settled) => flushSync(() => setMode(settled)));
   };
 
   return (
     <IconButton
       onClick={toggle}
+      data-mode-toggle
       aria-label={mode === "dark" ? "ライトモードに切り替え" : "ダークモードに切り替え"}
       color="inherit"
       disableRipple

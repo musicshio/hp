@@ -9,7 +9,8 @@ import {
   touchHoldSeconds,
 } from "@/lib/design-tokens";
 import { outlineOf, sectionCenter, sectionScale } from "@/lib/cube-section";
-import { provideSection, sectionCovering } from "@/lib/mode-change";
+import { FOG_NOISE } from "@/lib/fog-noise";
+import { modeChanging, provideScene } from "@/lib/mode-change";
 
 const VERT = `
 attribute vec2 aPos;
@@ -22,6 +23,7 @@ uniform vec2 uRes;
 uniform float uDpr;
 uniform float uTime;
 uniform float uDark;
+uniform float uStrength;
 uniform float uEdgeFade;
 uniform vec2 uCenter;
 uniform float uScale;
@@ -29,50 +31,19 @@ uniform vec3 uCutX;
 uniform vec3 uCutY;
 uniform vec3 uCutOrigin;
 
-float hash(vec2 p) {
-  return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
-}
-
-float vnoise(vec2 p) {
-  vec2 i = floor(p);
-  vec2 f = fract(p);
-  vec2 u = f * f * (3.0 - 2.0 * f);
-  return mix(
-    mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x),
-    mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x),
-    u.y
-  );
-}
-
-float fbm(vec2 p) {
-  float v = 0.0;
-  float a = 0.5;
-  for (int i = 0; i < 4; i++) {
-    v += a * vnoise(p);
-    p = p * 2.03 + vec2(17.0, 9.0);
-    a *= 0.5;
-  }
-  return v;
-}
-
+${FOG_NOISE}
 void main() {
   vec2 frag = gl_FragCoord.xy / uDpr;
   vec2 screen = vec2(frag.x, uRes.y - frag.y);
-  vec2 world = screen - 0.5 * uRes + vec2(uTime * 7.0, uTime * 3.0);
-
-  vec2 p = world * 0.0011 * clamp(900.0 / uRes.x, 1.0, 2.2) + vec2(31.7, 12.4);
-  float tt = uTime * 0.03;
-  vec2 q = vec2(
-    fbm(p + vec2(0.0, tt * 0.7)),
-    fbm(p + vec2(5.2, 1.3) - vec2(tt * 0.5, 0.0))
-  );
-  float f = fbm(p + 1.6 * q + vec2(tt * 0.2, -tt * 0.15));
+  vec2 p;
+  vec2 q;
+  float f = fogAt(screen, uRes, uTime, p, q);
   float fog = 1.0 - smoothstep(0.28, 0.66, f);
 
   float fromEdge = min(screen.y, uRes.y - screen.y) / uRes.y;
   fog *= mix(1.0, smoothstep(0.0, 0.1, fromEdge), uEdgeFade);
 
-  float alpha = fog * mix(0.07, 0.09, uDark);
+  float alpha = fog * mix(0.07, 0.09, uStrength);
   alpha += (hash(gl_FragCoord.xy) - 0.5) / 255.0;
 
   vec2 local = (screen - uCenter) / uScale;
@@ -178,6 +149,7 @@ export default function Fog() {
     const uDpr = uniform("uDpr");
     const uTime = uniform("uTime");
     const uDark = uniform("uDark");
+    const uStrength = uniform("uStrength");
     const uEdgeFade = uniform("uEdgeFade");
     const uCenter = uniform("uCenter");
     const uScale = uniform("uScale");
@@ -191,6 +163,7 @@ export default function Fog() {
     const targetDark = () => (root.classList.contains("dark") ? 1 : 0);
 
     let dark = targetDark();
+    let strength = dark;
     let figure = figureRef.current;
     let exit = sideOf(0);
     let time = 0;
@@ -214,6 +187,7 @@ export default function Fog() {
       gl.uniform1f(uDpr, canvas.width / window.innerWidth);
       gl.uniform1f(uTime, time);
       gl.uniform1f(uDark, dark);
+      gl.uniform1f(uStrength, strength);
       gl.uniform1f(uEdgeFade, touchScreen.matches ? 1 : 0);
       const cut = cutAt(time, turn, figure, exit);
       gl.uniform3fv(uCutX, cut.x);
@@ -227,13 +201,11 @@ export default function Fog() {
       last = now;
       time += dt;
       dark += (targetDark() - dark) * Math.min(1, dt * 3);
+      strength += (targetDark() - strength) * Math.min(1, dt * 3);
       if (figure === 0 || figure === 1) exit = sideOf(time);
       const change = dt / sectionChangeSeconds;
       figure += Math.max(-change, Math.min(change, figureRef.current - figure));
-      if (sectionCovering()) {
-        dark = targetDark();
-        figure = 0;
-      }
+      if (modeChanging()) dark = targetDark();
       if (gravity && level) {
         const settle = 1 - Math.exp(-dt / tiltResetSeconds);
         level.x += (gravity.x - level.x) * settle;
@@ -256,6 +228,7 @@ export default function Fog() {
       last = performance.now();
       if (reducedMotion.matches) {
         dark = targetDark();
+        strength = dark;
         figure = figureRef.current;
         draw();
       } else {
@@ -326,7 +299,7 @@ export default function Fog() {
     redrawRef.current = redraw;
     const modeObserver = new MutationObserver(redraw);
 
-    const withdrawSection = provideSection(() => {
+    const withdrawScene = provideScene(() => {
       const { innerWidth: width, innerHeight: height } = window;
       return {
         outline: outlineOf(
@@ -335,6 +308,7 @@ export default function Fog() {
           sectionScale(width, height),
         ),
         shown: figureRef.current === 1,
+        time,
       };
     });
 
@@ -354,7 +328,7 @@ export default function Fog() {
       cancelAnimationFrame(raf);
       clearTimeout(releaseTimer);
       redrawRef.current = () => {};
-      withdrawSection();
+      withdrawScene();
       modeObserver.disconnect();
       reducedMotion.removeEventListener("change", start);
       window.removeEventListener("resize", resize);

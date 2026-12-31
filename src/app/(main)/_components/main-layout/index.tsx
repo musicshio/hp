@@ -7,6 +7,7 @@ import ModeToggle from "@/app/(main)/_components/mode-toggle";
 import { BaselineMark } from "@/app/(main)/_components/page-grid";
 import { inverts } from "@/lib/inverts";
 import HeaderLink from "./header-link";
+import MotionLab from "./motion-lab";
 
 export default function MainLayout({ children }: { children: ReactNode }) {
   return (
@@ -41,6 +42,7 @@ export default function MainLayout({ children }: { children: ReactNode }) {
         </Toolbar>
       </AppBar>
       {children}
+      <MotionLab />
     </>
   );
 }
