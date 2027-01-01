@@ -9,6 +9,7 @@ export const paths = [
   "/about/engineering",
   "/about/music",
   "/about/design",
+  "/missing",
 ];
 
 export const modes: DayNightMode[] = ["light", "dark"];

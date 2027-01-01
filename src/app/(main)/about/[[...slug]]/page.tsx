@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { permanentRedirect } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import VerticalSlides, { VerticalSlidesProps } from "@/app/(main)/about/_components/VerticalSlides";
 import { readOwnSource } from "./own-source";
 
@@ -19,7 +19,7 @@ const titles: Record<string, string> = {
 export async function generateMetadata({ params }: AboutProps): Promise<Metadata> {
   const { slug } = await params;
   return {
-    title: titles[slug?.at(0) ?? ""] ?? "About",
+    title: slug ? titles[slug[0]] ?? "404" : "About",
     description: "アカデミアと社会の隙間に落っこちた曖昧なアーティストです。",
   };
 }
@@ -44,9 +44,11 @@ export default async function About({ params }: AboutProps) {
     case "design":
       initialSlide = "design";
       break;
-    default:
+    case undefined:
       initialSlide = "hero";
       break;
+    default:
+      notFound();
   }
 
   return <VerticalSlides initialSlide={initialSlide} source={await readOwnSource()} />;

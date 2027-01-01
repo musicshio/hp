@@ -1,5 +1,9 @@
+import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { instances } from "@/app/(main)/(with-offset)/instances/data";
+
+/** 画面が出るのは作品が見つからないときだけ */
+export const metadata: Metadata = { title: "404" };
 
 type PageProps = {
   params: Promise<{
