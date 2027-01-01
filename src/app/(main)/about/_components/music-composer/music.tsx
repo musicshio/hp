@@ -27,7 +27,7 @@ const tracks: Track[] = [
   {
     name: "ウヅメノハナシ",
     year: 2026,
-    credit: `雨乃ウヅメ ${roleOf("udume-no-hanashi")}`,
+    credit: `${roleOf("udume-no-hanashi")} for 雨乃ウヅメ`,
     youtube: "3up-LuQeFKw",
   },
   { name: "Plazma", year: 2025, credit: "米津玄師 cover", youtube: "IDscXo5fxcI" },
