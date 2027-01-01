@@ -4,7 +4,6 @@ import { useState } from "react";
 import { Box, Stack } from "@mui/material";
 import PlayArrowIcon from "@mui/icons-material/PlayArrow";
 import StopIcon from "@mui/icons-material/Stop";
-import { roleOf } from "@/app/(main)/(with-offset)/instances/data";
 import VerticalTitle from "@/app/(main)/_components/vertical-title";
 import { SHORT_SCREEN } from "@/lib/short-screen";
 import Slide from "@/app/(main)/about/_components/slide";
@@ -27,7 +26,7 @@ const tracks: Track[] = [
   {
     name: "ウヅメノハナシ",
     year: 2026,
-    credit: `雨乃ウヅメ ${roleOf("udume-no-hanashi")}`,
+    credit: "雨乃ウヅメに楽曲提供",
     youtube: "3up-LuQeFKw",
   },
   { name: "Plazma", year: 2025, credit: "米津玄師 cover", youtube: "IDscXo5fxcI" },
