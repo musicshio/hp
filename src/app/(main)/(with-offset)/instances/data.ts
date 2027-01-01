@@ -41,7 +41,7 @@ export const instances: Instance[] = [
   },
   {
     id: "hai-yorokonde",
-    title: "【A cappella REMIX】はいよろこんで - こっちのけんと with shio",
+    title: "【A cappella REMIX】はいよろこんで / こっちのけんと with shio",
     year: 2024,
     url: "https://youtu.be/KEUbxZqZWMQ",
   },
