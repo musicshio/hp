@@ -18,9 +18,11 @@ import { OrbitControls } from "@react-three/drei";
 import {
   Body,
   Box as CannonBox,
+  ContactMaterial,
   ConvexPolyhedron,
   Cylinder,
   GSSolver,
+  Material,
   Plane as CannonPlane,
   Quaternion,
   Sphere,
@@ -381,17 +383,31 @@ const LOWERED = 0.1;
 const EVERYTHING = 1;
 const ABSENT = 2;
 
+const THING = new Material("thing");
+/** 見えない壁に摩擦があると、離した立体が宙で引っかかって止まる */
+const WALL = new Material("wall");
+
 function createFloor(): Floor {
   const world = new World({ gravity: new Vec3(0, -9.81, 0), allowSleep: true });
   world.defaultContactMaterial.friction = 0.6;
   world.defaultContactMaterial.restitution = 0.1;
   world.defaultContactMaterial.contactEquationRelaxation = 5;
   (world.solver as GSSolver).iterations = 30;
+  world.addContactMaterial(
+    new ContactMaterial(THING, WALL, {
+      friction: 0,
+      restitution: 0.1,
+      contactEquationRelaxation: 5,
+    }),
+  );
   const things: Things = new Map();
 
   world.addEventListener("postStep", () => {
+    // 持っている間から触れていた相手には collide が起きないので、接触の一覧から見る
+    const touching = new Set(world.contacts.flatMap(({ bi, bj }) => [bi, bj]));
     things.forEach((thing) => {
       const { body, hold, supports } = thing;
+      if (!hold && touching.has(body)) unlock(body);
       const lively = thing.lively > 0;
       thing.lively = Math.max(0, thing.lively - world.dt);
       body.linearDamping = lively ? 0.02 : 0.4;
@@ -563,10 +579,11 @@ function Motion({ floor }: { floor: Floor }) {
         [0, Math.PI, 0],
       ],
     ];
-    const bodies = planes.map(([at, turn]) => {
+    const bodies = planes.map(([at, turn], i) => {
       const body = new Body({
         type: Body.STATIC,
         shape: new CannonPlane(),
+        material: i === 0 ? undefined : WALL,
         collisionFilterGroup: EVERYTHING | ABSENT,
         collisionFilterMask: EVERYTHING | ABSENT,
       });
@@ -660,6 +677,7 @@ function Thing({ id, shape, order, floor, held, onPress, onGrab, onRelease }: Th
     const mass = MathUtils.clamp(width * height * depth * 20, 0.25, 0.9);
     const body = new Body({
       mass,
+      material: THING,
       position: new Vec3(x, 1.9, z),
       sleepSpeedLimit: 0.35,
       sleepTimeLimit: 0.25,
@@ -671,7 +689,6 @@ function Thing({ id, shape, order, floor, held, onPress, onGrab, onRelease }: Th
     body.addEventListener("collide", ({ body: other }: { body: Body }) => {
       const thing = floor.things.get(id);
       if (!thing || other.type === Body.STATIC) return;
-      if (!thing.hold) unlock(body);
       const hitter = Array.from(floor.things.values()).find((t) => t.body === other);
       if (hitter && hitter.lively > thing.lively) thing.lively = hitter.lively;
     });
